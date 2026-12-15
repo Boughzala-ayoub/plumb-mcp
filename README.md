@@ -9,15 +9,55 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776ab.svg?style=flat-square)](pyproject.toml)
 [![Platform: Windows 11](https://img.shields.io/badge/Platform-Windows%2011-0078d4.svg?style=flat-square)](#requirements--platform-notes)
 [![MCP Tools: 13](https://img.shields.io/badge/MCP%20Tools-13-38bdf8.svg?style=flat-square)](#all-13-mcp-tools)
-[![Tests: 242](https://img.shields.io/badge/Tests-242%20Passing-2ee6a6.svg?style=flat-square)](#development--reproducing-the-benchmark)
+[![Tests: 259](https://img.shields.io/badge/Tests-259%20Passing-2ee6a6.svg?style=flat-square)](#development--reproducing-the-benchmark)
 
 <br />
 
 <img src="demo/out/plumb_promo.gif" alt="Plumb vs Official Blender Lab MCP Demo" width="800" />
 
-**[Watch 1080p Promo Video (45s)](demo/out/plumb_promo.mp4)** · **[Full Benchmark Walkthrough (87s)](demo/out/plumb_vs_official.mp4)** · **[Full Benchmark Report (`COMPARISON.md`)](bench/results/bench_v1/COMPARISON.md)**
+**[Built with Plumb Showcase](#built-with-plumb)** · **[Watch 1080p Promo Video (45s)](demo/out/plumb_promo.mp4)** · **[Full Benchmark Walkthrough (87s)](demo/out/plumb_vs_official.mp4)** · **[Benchmark Report (`COMPARISON.md`)](bench/results/bench_v1/COMPARISON.md)**
 
 </div>
+
+---
+
+## Built with Plumb
+
+Both hero sculptures below were modeled, shaded, geometrically verified, branched for portable GLB export, and rendered **100% autonomously through Plumb MCP** (zero Blender GUI, zero hand edits) on an RTX 3050 Laptop GPU (4 GB VRAM, Cycles OptiX 1280×720, 64 samples + denoiser).
+
+### Kohaku, First Light *(Plumb v0.1.1)*
+
+> Glazed porcelain & gilded-scale koi with corrugated vermilion fins, curved brass barbels, wire-gold clouds, a hammered gold solar disc, and nine carved waves — **570,098 triangles**, **38 revisions** (`main` + `portable` GLB branch), **0 Tier-1 verification errors**, and all **8 materials preserved** across BVH decimation (`33,868 → 19,500` tris).
+
+<table>
+  <tr>
+    <td width="50%"><img src="demo/showcase/kohaku_hero.jpg" alt="Kohaku, First Light — Hero Render" /></td>
+    <td width="50%"><img src="demo/showcase/kohaku_detail.jpg" alt="Kohaku, First Light — Close-Up Detail" /></td>
+  </tr>
+</table>
+
+<details>
+<summary>View verified 5-pass CPU Embree diagnostic contact sheet (~1 s, 0 VRAM)</summary>
+<br />
+<img src="demo/showcase/kohaku_contact.jpg" alt="Kohaku, First Light — CPU Embree Contact Sheet" width="900" />
+</details>
+
+### The Moonkeeper
+
+> Cloisonné teal-enamel & brass mechanical whale carrying an inlaid constellation above pearled Art-Nouveau waves, interlocking clockwork gears, and a glowing alabaster moon — **432,388 triangles**, **1,627 closed components**, **26 revisions** (`main` + `portable` GLB branch), **0 Tier-1 verification errors** after Plumb caught overlapping trim, floating supports, inconsistent winding, and degenerate triangles.
+
+<table>
+  <tr>
+    <td width="50%"><img src="demo/showcase/moonkeeper_hero.jpg" alt="The Moonkeeper — Hero Render" /></td>
+    <td width="50%"><img src="demo/showcase/moonkeeper_detail.jpg" alt="The Moonkeeper — Close-Up Detail" /></td>
+  </tr>
+</table>
+
+<details>
+<summary>View verified CPU Embree diagnostic contact sheet (~1.2 s, 0 VRAM)</summary>
+<br />
+<img src="demo/showcase/moonkeeper_contact.jpg" alt="The Moonkeeper — CPU Embree Contact Sheet" width="900" />
+</details>
 
 ---
 
