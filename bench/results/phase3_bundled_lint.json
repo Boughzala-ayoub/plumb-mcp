@@ -1,0 +1,137 @@
+{
+ "files": 476,
+ "lines": 225670,
+ "errors": {
+  "BLOCKED_OP": 7,
+  "STALE_API": 25
+ },
+ "warnings": 12,
+ "false_positives": [],
+ "absent_in_worker": [
+  [
+   "addons_core\\hydra_storm\\engine.py",
+   20,
+   "Scene has no attribute 'hydra_storm' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\hydra_storm\\engine.py",
+   21,
+   "Scene has no attribute 'hydra_storm' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_anim_bvh\\import_bvh.py",
+   452,
+   "Object has no attribute 'edit_bones' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\com\\gltf2_blender_ui.py",
+   683,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\com\\gltf2_blender_ui.py",
+   685,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\com\\gltf2_blender_ui.py",
+   688,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\com\\gltf2_blender_ui.py",
+   690,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\primitives.py",
+   340,
+   "Scene has no attribute 'gltf2_KHR_materials_variants_variants' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\animation\\action.py",
+   846,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\animation\\action.py",
+   875,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\animation\\action.py",
+   907,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\animation\\action.py",
+   926,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\animation\\action.py",
+   971,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\animation\\action.py",
+   1030,
+   "Scene has no attribute 'gltf_action_filter' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\exp\\material\\extensions\\variants.py",
+   15,
+   "Scene has no attribute 'gltf2_KHR_materials_variants_variants' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\animation.py",
+   150,
+   "Scene has no attribute 'gltf2_animation_tracks' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\animation.py",
+   151,
+   "Scene has no attribute 'gltf2_animation_tracks' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\animation.py",
+   154,
+   "Scene has no attribute 'gltf2_animation_tracks' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\animation.py",
+   154,
+   "Scene has no attribute 'gltf2_animation_tracks' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\blender_gltf.py",
+   643,
+   "Scene has no attribute 'gltf2_KHR_materials_variants_variants' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\blender_gltf.py",
+   644,
+   "Scene has no attribute 'gltf2_KHR_materials_variants_variants' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\blender_gltf.py",
+   647,
+   "Scene has no attribute 'gltf2_KHR_materials_variants_variants' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\io_scene_gltf2\\blender\\imp\\scene.py",
+   92,
+   "Scene has no attribute 'gltf2_animation_tracks' in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\node_wrangler\\operators\\lazy_mix.py",
+   70,
+   "bpy.ops.node.nw_merge_nodes does not exist in Blender 5.2.5 LTS"
+  ],
+  [
+   "addons_core\\rigify\\operators\\copy_mirror_parameters.py",
+   148,
+   "bpy.types.RigifyParameters does not exist in Blender 5.2.5 LTS"
+  ]
+ ]
+}

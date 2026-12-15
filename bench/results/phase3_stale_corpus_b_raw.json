@@ -1,0 +1,253 @@
+{
+ "b_blk_01:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_b_blk_01.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_blk_02:code": {
+  "filepath": "",
+  "ok": true,
+  "started": true
+ },
+ "b_ctrl_01:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_ctrl_02:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_ctrl_03:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_ctrl_04:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_ctrl_05:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_op_01:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "Calling operator \"bpy.ops.export_scene.obj\" error, could not be found",
+  "ok": false,
+  "started": true
+ },
+ "b_op_01:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_op_02:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "Calling operator \"bpy.ops.import_scene.obj\" error, could not be found",
+  "ok": false,
+  "started": true
+ },
+ "b_op_02:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_op_03:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "Calling operator \"bpy.ops.export_mesh.stl\" error, could not be found",
+  "ok": false,
+  "started": true
+ },
+ "b_op_03:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_op_04:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "Calling operator \"bpy.ops.import_mesh.ply\" error, could not be found",
+  "ok": false,
+  "started": true
+ },
+ "b_op_04:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_part_01:code": {
+  "exc": "RuntimeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "boom after 3 objects",
+  "ok": false,
+  "started": true
+ },
+ "b_part_01:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_part_02:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"NonExistentObject\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "b_part_02:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_poll_01:code": {
+  "exc": "RuntimeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "Operator bpy.ops.view3d.view_all.poll() Expected a view3d region",
+  "ok": false,
+  "started": true
+ },
+ "b_poll_01:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_poll_02:code": {
+  "exc": "RuntimeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "Operator bpy.ops.mesh.bevel.poll() failed, context is incorrect",
+  "ok": false,
+  "started": true
+ },
+ "b_poll_02:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_poll_03:code": {
+  "exc": "RuntimeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "Operator bpy.ops.object.mode_set.poll() Context missing active object",
+  "ok": false,
+  "started": true
+ },
+ "b_poll_03:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_rem_01:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'Mesh' object has no attribute 'use_auto_smooth'",
+  "ok": false,
+  "started": true
+ },
+ "b_rem_01:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_rem_02:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'Mesh' object has no attribute 'auto_smooth_angle'",
+  "ok": false,
+  "started": true
+ },
+ "b_rem_02:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_rem_03:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'Mesh' object has no attribute 'calc_normals_split'",
+  "ok": false,
+  "started": true
+ },
+ "b_rem_03:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_rem_04:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'Material' object has no attribute 'shadow_method'",
+  "ok": false,
+  "started": true
+ },
+ "b_rem_04:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_rem_05:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'SceneEEVEE' object has no attribute 'use_bloom'",
+  "ok": false,
+  "started": true
+ },
+ "b_rem_05:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_sock_01:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Specular\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "b_sock_01:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_sock_02:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Emission\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "b_sock_02:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_sock_03:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Clearcoat\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "b_sock_03:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "b_sock_04:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Transmission\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "b_sock_04:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus1\\raw_all.blend",
+  "ok": true,
+  "started": true
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "_machine": {
+  "python": "3.11.0",
+  "when": "2026-12-14T23:37:28"
+ },
+ "apply_transform_child_divergence": {
+  "operator_child_channels_unchanged": false,
+  "operator_child_world_max_abs_change": 0.4445,
+  "plumb_child_channels_unchanged": true,
+  "plumb_child_world_unchanged": true
+ },
+ "checker_s1_antigravity_s1": {
+  "assertions": {
+   "all_grounded": true,
+   "no_interpenetration": true,
+   "object_count": true,
+   "world_aabbs_within_1mm": true
+  },
+  "batch_ops": 147,
+  "checker_ms": 734,
+  "passed": true
+ },
+ "checker_s1_builder_room": {
+  "assertions": {
+   "all_grounded": true,
+   "no_interpenetration": true,
+   "object_count": true,
+   "world_aabbs_within_1mm": true
+  },
+  "batch_ops": 143,
+  "checker_ms": 725,
+  "passed": true
+ },
+ "crash_recovery_ms": 602.8,
+ "optix_enable_ms": 20.1,
+ "orphan_teardown_ms": 25.5,
+ "ping_ms": {
+  "n": 300,
+  "p50": 0.04,
+  "p95": 0.053
+ },
+ "room70": {
+  "batch_ops": 143,
+  "commit_manifest_timing_ms": {
+   "mesh_hash_ms": 4.31,
+   "objects_ms": 4.14,
+   "rna_digest_ms": 2.95,
+   "total_ms": 11.41
+  },
+  "manifest_median_ms": {
+   "mesh_hash_ms": 3.79,
+   "objects_ms": 3.655,
+   "rna_digest_ms": 2.63,
+   "total_ms": 10.125
+  },
+  "scene_edit_ms": 139.3,
+  "snapshot_median_ms": 3.13,
+  "tris": 1140
+ },
+ "sp13_signals_via_exec": {
+  "custom_property": {
+   "depsgraph": false,
+   "digest": true
+  },
+  "light_energy": {
+   "depsgraph": true,
+   "digest": true
+  },
+  "material_node_value": {
+   "depsgraph": true,
+   "digest": true
+  },
+  "mesh_vertex_co": {
+   "depsgraph": true,
+   "digest": true
+  },
+  "render_samples": {
+   "depsgraph": false,
+   "digest": true
+  },
+  "scene_frame_end": {
+   "depsgraph": true,
+   "digest": true
+  },
+  "sharp_edge_attr": {
+   "depsgraph": true,
+   "digest": true
+  },
+  "transform": {
+   "depsgraph": true,
+   "digest": true
+  },
+  "vertex_group_weight": {
+   "depsgraph": true,
+   "digest": true
+  },
+  "world_color": {
+   "depsgraph": true,
+   "digest": true
+  }
+ }
+}

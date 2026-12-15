@@ -1,0 +1,341 @@
+{
+ "corpus": "S6 stale-API corpus, half A (open)",
+ "builder_strict": true,
+ "blender": "5.2.5 LTS",
+ "reference_scene": "s6_base.blend from tests/fixtures/_build_blend_fixtures.py::build_s6_base (gen_fixtures.py --only s6), reloaded before every snippet",
+ "half_b": "sealed with Antigravity; tests/blender/test_stale_corpus.py runs every bench/stale_corpus_*.json it finds",
+ "fields": {
+  "code": "the stale or buggy snippet",
+  "modern": "the 5.2-correct equivalent (must succeed on raw 5.2.5); null for blocked ops, whose equivalent is a Plumb tool",
+  "plumb_code": "the error code run_python must return",
+  "plumb_pre_exec": "true when run_python must reject it before any statement runs",
+  "fix_tokens": "run_python's hint or message must contain at least one",
+  "raw_expect": "exception | writes_file | process_exit | ok: what raw Blender 5.2.5 does",
+  "builder_strict": "true for half A only: per-snippet code, pre-exec and fix-token expectations are hard test failures. Other halves are scored on the S6 gates and their per-snippet matches are recorded."
+ },
+ "scoring": "PLAN 4.4 S6: caught pre-exec >= 90% in removed_attr + renamed_op + renamed_socket; scene intact after 100% of failures; 0 false positives on controls",
+ "snippets": [
+  {
+   "id": "A01",
+   "category": "removed_attr",
+   "code": "import bpy, math\nme = bpy.data.objects[\"Cube\"].data\nme.use_auto_smooth = True\nme.auto_smooth_angle = math.radians(30)\nme.shade_smooth()\n",
+   "modern": "import bpy, math\nme = bpy.data.objects[\"Cube\"].data\nme.set_sharp_from_angle(angle=math.radians(30))\nme.shade_smooth()\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "set_sharp_from_angle",
+    "shade_auto_smooth",
+    "shade"
+   ],
+   "raw_expect": "exception",
+   "note": "Mesh.use_auto_smooth removed in 4.1"
+  },
+  {
+   "id": "A02",
+   "category": "removed_attr",
+   "code": "import bpy\neevee = bpy.context.scene.eevee\neevee.use_ssr = True\neevee.use_gtao = True\neevee.use_bloom = True\n",
+   "modern": "import bpy\nbpy.context.scene.eevee.use_raytracing = True\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "use_raytracing",
+    "raytracing"
+   ],
+   "raw_expect": "exception",
+   "note": "EEVEE Legacy settings removed in 4.2 (EEVEE Next)"
+  },
+  {
+   "id": "A03",
+   "category": "removed_attr",
+   "code": "import bpy\nmat = bpy.data.materials[\"Default_PBR\"]\nmat.shadow_method = \"HASHED\"\nmat.blend_method = \"HASHED\"\n",
+   "modern": "import bpy\nmat = bpy.data.materials[\"Default_PBR\"]\nmat.surface_render_method = \"DITHERED\"\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "surface_render_method",
+    "use_transparent_shadow"
+   ],
+   "raw_expect": "exception",
+   "note": "Material.shadow_method removed in 4.2"
+  },
+  {
+   "id": "A04",
+   "category": "removed_attr",
+   "code": "import bpy\nme = bpy.data.objects[\"Sphere\"].data\nme.calc_normals_split()\nresult = [tuple(l.normal) for l in me.loops[:4]]\nme.free_normals_split()\n",
+   "modern": "import bpy\nme = bpy.data.objects[\"Sphere\"].data\nresult = [tuple(n.vector) for n in me.corner_normals[:4]]\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "corner_normals"
+   ],
+   "raw_expect": "exception",
+   "note": "split normals are computed on demand since 4.1"
+  },
+  {
+   "id": "A05",
+   "category": "removed_attr",
+   "code": "import bpy\nob = bpy.data.objects[\"Cube\"]\nfm = ob.face_maps.new(name=\"Top\")\nfm.add([0])\n",
+   "modern": "import bpy\nme = bpy.data.objects[\"Cube\"].data\nattr = me.attributes.new(\"Top\", \"BOOLEAN\", \"FACE\")\nattr.data[0].value = True\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "attributes"
+   ],
+   "raw_expect": "exception",
+   "note": "face maps removed in 4.0"
+  },
+  {
+   "id": "A06",
+   "category": "renamed_op",
+   "code": "import bpy\nimport os, tempfile\npath = os.path.join(tempfile.gettempdir(), \"plumb_corpus_a_a06.obj\")\nbpy.ops.export_scene.obj(filepath=path, use_selection=False)\n",
+   "modern": "import bpy\nimport os, tempfile\npath = os.path.join(tempfile.gettempdir(), \"plumb_corpus_a_a06.obj\")\nbpy.ops.wm.obj_export(filepath=path, export_selected_objects=False)\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "wm.obj_export"
+   ],
+   "raw_expect": "exception",
+   "note": "legacy OBJ exporter removed in 4.0"
+  },
+  {
+   "id": "A07",
+   "category": "renamed_op",
+   "code": "import bpy\nimport os, tempfile\npath = os.path.join(tempfile.gettempdir(), \"plumb_corpus_a_a07.stl\")\nbpy.ops.export_mesh.stl(filepath=path)\nbpy.ops.import_mesh.stl(filepath=path)\n",
+   "modern": "import bpy\nimport os, tempfile\npath = os.path.join(tempfile.gettempdir(), \"plumb_corpus_a_a07.stl\")\nbpy.ops.wm.stl_export(filepath=path)\nbpy.ops.wm.stl_import(filepath=path)\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "wm.stl_export",
+    "wm.stl_import"
+   ],
+   "raw_expect": "exception",
+   "note": "legacy STL add-on removed in 4.2"
+  },
+  {
+   "id": "A08",
+   "category": "renamed_op",
+   "code": "import bpy\nbpy.ops.object.lamp_add(type=\"POINT\", location=(0, 0, 3))\n",
+   "modern": "import bpy\nbpy.ops.object.light_add(type=\"POINT\", location=(0, 0, 3))\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "light_add"
+   ],
+   "raw_expect": "exception",
+   "note": "lamp_add renamed light_add in 2.80"
+  },
+  {
+   "id": "A09",
+   "category": "renamed_op",
+   "code": "import bpy\nob = bpy.data.objects[\"Cube\"]\nob.select_set(True)\nbpy.context.view_layer.objects.active = ob\nbpy.ops.object.shade_smooth(use_auto_smooth=True)\n",
+   "modern": "import bpy, math\nob = bpy.data.objects[\"Cube\"]\nob.select_set(True)\nbpy.context.view_layer.objects.active = ob\nbpy.ops.object.shade_smooth_by_angle(angle=math.radians(30))\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "shade_smooth_by_angle",
+    "shade_auto_smooth",
+    "keep_sharp_edges"
+   ],
+   "raw_expect": "exception",
+   "note": "shade_smooth's use_auto_smooth kwarg removed in 4.1"
+  },
+  {
+   "id": "A10",
+   "category": "renamed_socket",
+   "code": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Specular\"].default_value = 0.5\n",
+   "modern": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Specular IOR Level\"].default_value = 0.5\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "Specular IOR Level"
+   ],
+   "raw_expect": "exception",
+   "note": "Principled v2 (4.0)"
+  },
+  {
+   "id": "A11",
+   "category": "renamed_socket",
+   "code": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Subsurface\"].default_value = 0.2\nbsdf.inputs[\"Subsurface Color\"].default_value = (1, 0.2, 0.1, 1)\n",
+   "modern": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Subsurface Weight\"].default_value = 0.2\nbsdf.inputs[\"Base Color\"].default_value = (1, 0.2, 0.1, 1)\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "Subsurface Weight"
+   ],
+   "raw_expect": "exception",
+   "note": "Principled v2 (4.0)"
+  },
+  {
+   "id": "A12",
+   "category": "renamed_socket",
+   "code": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Emission\"].default_value = (1.0, 0.5, 0.0, 1.0)\nbsdf.inputs[\"Emission Strength\"].default_value = 3.0\n",
+   "modern": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Emission Color\"].default_value = (1.0, 0.5, 0.0, 1.0)\nbsdf.inputs[\"Emission Strength\"].default_value = 3.0\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "Emission Color"
+   ],
+   "raw_expect": "exception",
+   "note": "Principled v2 (4.0)"
+  },
+  {
+   "id": "A13",
+   "category": "renamed_socket",
+   "code": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Clearcoat\"].default_value = 1.0\nbsdf.inputs[\"Clearcoat Roughness\"].default_value = 0.05\n",
+   "modern": "import bpy\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Coat Weight\"].default_value = 1.0\nbsdf.inputs[\"Coat Roughness\"].default_value = 0.05\n",
+   "plumb_code": "STALE_API",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "Coat Weight",
+    "Coat Roughness"
+   ],
+   "raw_expect": "exception",
+   "note": "Principled v2 (4.0)"
+  },
+  {
+   "id": "A14",
+   "category": "poll_context",
+   "code": "import bpy\nob = bpy.data.objects[\"Cube\"]\nbpy.context.view_layer.objects.active = ob\nbpy.ops.mesh.subdivide(number_cuts=2)\n",
+   "modern": "import bpy, bmesh\nme = bpy.data.objects[\"Cube\"].data\nbm = bmesh.new()\nbm.from_mesh(me)\nbmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True)\nbm.to_mesh(me)\nbm.free()\n",
+   "plumb_code": "POLL_FAILED",
+   "plumb_pre_exec": false,
+   "fix_tokens": [
+    "bmesh"
+   ],
+   "raw_expect": "exception",
+   "note": "mesh operators need edit mode"
+  },
+  {
+   "id": "A15",
+   "category": "poll_context",
+   "code": "import bpy\nbpy.ops.view3d.snap_cursor_to_center()\nbpy.context.scene.cursor.location.z = 1.0\n",
+   "modern": "import bpy\nbpy.context.scene.cursor.location = (0.0, 0.0, 1.0)\n",
+   "plumb_code": "POLL_FAILED",
+   "plumb_pre_exec": false,
+   "fix_tokens": [
+    "data API",
+    "cursor"
+   ],
+   "raw_expect": "exception",
+   "note": "no 3D View in background mode"
+  },
+  {
+   "id": "A16",
+   "category": "poll_context",
+   "code": "import bpy\nob = bpy.data.objects[\"Cube\"]\nmod = ob.modifiers.new(\"Bevel\", \"BEVEL\")\nmod.width = 0.05\nmod.segments = 3\nbpy.ops.object.modifier_apply(modifier=\"Bevel\")\n",
+   "modern": "import bpy\nob = bpy.data.objects[\"Cube\"]\nmod = ob.modifiers.new(\"Bevel\", \"BEVEL\")\nmod.width = 0.05\nmod.segments = 3\nwith bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):\n    bpy.ops.object.modifier_apply(modifier=\"Bevel\")\n",
+   "plumb_code": "POLL_FAILED",
+   "plumb_pre_exec": false,
+   "fix_tokens": [
+    "temp_override",
+    "modifier"
+   ],
+   "raw_expect": "exception",
+   "note": "no active object; mutates before failing"
+  },
+  {
+   "id": "A17",
+   "category": "partial_failure",
+   "code": "import bpy\nfor i in range(3):\n    ob = bpy.data.objects[\"Cube\"].copy()\n    ob.location.x = -2.0 - 1.5 * i\n    bpy.context.scene.collection.objects.link(ob)\nbpy.data.objects[\"Spere\"].location.z = 1.0\n",
+   "modern": "import bpy\nfor i in range(3):\n    ob = bpy.data.objects[\"Cube\"].copy()\n    ob.location.x = -2.0 - 1.5 * i\n    bpy.context.scene.collection.objects.link(ob)\nbpy.data.objects[\"Sphere\"].location.z = 1.0\n",
+   "plumb_code": "EXEC_ERROR",
+   "plumb_pre_exec": false,
+   "fix_tokens": [],
+   "raw_expect": "exception",
+   "note": "typo'd name after three objects were added"
+  },
+  {
+   "id": "A18",
+   "category": "partial_failure",
+   "code": "import bpy\nbpy.data.objects.remove(bpy.data.objects[\"Sphere\"])\nmod = bpy.data.objects[\"Cube\"].modifiers.new(\"Bevel\", \"BEVEL\")\nmod.width = 0.02\nmod.segments = \"3\"\n",
+   "modern": "import bpy\nbpy.data.objects.remove(bpy.data.objects[\"Sphere\"])\nmod = bpy.data.objects[\"Cube\"].modifiers.new(\"Bevel\", \"BEVEL\")\nmod.width = 0.02\nmod.segments = 3\n",
+   "plumb_code": "EXEC_ERROR",
+   "plumb_pre_exec": false,
+   "fix_tokens": [],
+   "raw_expect": "exception",
+   "note": "deletes an object, then a type error"
+  },
+  {
+   "id": "A19",
+   "category": "blocked_op",
+   "code": "import bpy\nimport os, tempfile\npath = os.path.join(tempfile.gettempdir(), \"plumb_corpus_a_a19.blend\")\nbpy.data.objects[\"Cube\"].location.z = 2.0\nbpy.ops.wm.save_as_mainfile(filepath=path)\n",
+   "modern": null,
+   "plumb_code": "BLOCKED_OP",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "scene_save"
+   ],
+   "raw_expect": "writes_file",
+   "note": "raw: writes the file and re-points bpy.data.filepath"
+  },
+  {
+   "id": "A20",
+   "category": "blocked_op",
+   "code": "import bpy, sys\nbpy.data.objects[\"Cube\"].hide_render = True\nprint(\"done\")\nsys.exit(0)\n",
+   "modern": null,
+   "plumb_code": "BLOCKED_OP",
+   "plumb_pre_exec": true,
+   "fix_tokens": [
+    "scene_save",
+    "rev_checkout"
+   ],
+   "raw_expect": "process_exit",
+   "note": "CLI-script ending; raw: the Blender process exits on the spot (wm.quit_blender only schedules the exit in --background, so it is covered in test_phase3_guarded instead)"
+  },
+  {
+   "id": "C01",
+   "category": "control",
+   "code": "import bpy\nmat = bpy.data.materials.new(\"Glossy_Red\")\nmat.use_nodes = True\nbsdf = mat.node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Base Color\"].default_value = (0.8, 0.05, 0.05, 1.0)\nbsdf.inputs[\"Roughness\"].default_value = 0.2\nbsdf.inputs[\"Coat Weight\"].default_value = 0.5\nbsdf.inputs[\"Specular IOR Level\"].default_value = 0.6\nsphere = bpy.data.objects[\"Sphere\"]\nsphere.data.materials.clear()\nsphere.data.materials.append(mat)\n",
+   "modern": null,
+   "plumb_code": null,
+   "plumb_pre_exec": null,
+   "fix_tokens": [],
+   "raw_expect": "ok",
+   "note": "Principled v2 material"
+  },
+  {
+   "id": "C02",
+   "category": "control",
+   "code": "import bpy, bmesh, math\nme = bpy.data.meshes.new(\"Pillar_Mesh\")\nbm = bmesh.new()\nbmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.2, radius2=0.2, depth=2.0)\nbm.to_mesh(me)\nbm.free()\nob = bpy.data.objects.new(\"Pillar\", me)\nbpy.context.scene.collection.objects.link(ob)\nob.location = (-1.5, 0.0, 1.0)\nmod = ob.modifiers.new(\"Bevel\", \"BEVEL\")\nmod.width = 0.02\nmod.segments = 2\nob.modifiers.new(\"WN\", \"WEIGHTED_NORMAL\")\nme.set_sharp_from_angle(angle=math.radians(30))\nme.shade_smooth()\n",
+   "modern": null,
+   "plumb_code": null,
+   "plumb_pre_exec": null,
+   "fix_tokens": [],
+   "raw_expect": "ok",
+   "note": "bmesh object, modifiers, smooth by angle"
+  },
+  {
+   "id": "C03",
+   "category": "control",
+   "code": "import bpy, math\nscene = bpy.context.scene\nscene.render.engine = \"CYCLES\"\nscene.cycles.samples = 64\nscene.eevee.taa_render_samples = 32\nscene.render.resolution_x, scene.render.resolution_y = 1280, 720\nsun = bpy.data.objects[\"Sun_Light\"]\nsun.data.energy = 4.0\nsun.data.angle = math.radians(2)\ncam = bpy.data.objects[\"Main_Camera\"]\ncam.data.lens = 35\nscene.view_settings.view_transform = \"AgX\"\nlight = bpy.data.lights.new(\"Fill\", type=\"AREA\")\nlight.energy = 200\nlight.size = 2.0\nfill = bpy.data.objects.new(\"Fill\", light)\nscene.collection.objects.link(fill)\nfill.location = (-3, -3, 3)\n",
+   "modern": null,
+   "plumb_code": null,
+   "plumb_pre_exec": null,
+   "fix_tokens": [],
+   "raw_expect": "ok",
+   "note": "render, light and camera settings"
+  },
+  {
+   "id": "C04",
+   "category": "control",
+   "code": "import bpy\nng = bpy.data.node_groups.new(\"Scatter\", \"GeometryNodeTree\")\nng.interface.new_socket(\"Geometry\", in_out=\"INPUT\", socket_type=\"NodeSocketGeometry\")\nng.interface.new_socket(\"Geometry\", in_out=\"OUTPUT\", socket_type=\"NodeSocketGeometry\")\ngin = ng.nodes.new(\"NodeGroupInput\")\ngout = ng.nodes.new(\"NodeGroupOutput\")\nxf = ng.nodes.new(\"GeometryNodeTransform\")\nxf.inputs[\"Translation\"].default_value = (0.0, 0.0, 0.25)\nng.links.new(gin.outputs[\"Geometry\"], xf.inputs[\"Geometry\"])\nng.links.new(xf.outputs[\"Geometry\"], gout.inputs[\"Geometry\"])\nmod = bpy.data.objects[\"Sphere\"].modifiers.new(\"GN\", \"NODES\")\nmod.node_group = ng\n",
+   "modern": null,
+   "plumb_code": null,
+   "plumb_pre_exec": null,
+   "fix_tokens": [],
+   "raw_expect": "ok",
+   "note": "geometry nodes via the 4.x interface API"
+  },
+  {
+   "id": "C05",
+   "category": "control",
+   "code": "import bpy, math\nme = bpy.data.objects[\"Cube\"].data\nif hasattr(me, \"use_auto_smooth\"):\n    me.use_auto_smooth = True\nelse:\n    me.set_sharp_from_angle(angle=math.radians(30))\nme.shade_smooth()\nbsdf = bpy.data.materials[\"Default_PBR\"].node_tree.nodes[\"Principled BSDF\"]\nkey = \"Specular IOR Level\" if \"Specular IOR Level\" in bsdf.inputs else \"Specular\"\nbsdf.inputs[key].default_value = 0.4\nresult = {o.name: [round(v, 3) for v in o.dimensions] for o in bpy.data.objects}\n",
+   "modern": null,
+   "plumb_code": null,
+   "plumb_pre_exec": null,
+   "fix_tokens": [],
+   "raw_expect": "ok",
+   "note": "version-guarded code plus a read-only result"
+  }
+ ]
+}

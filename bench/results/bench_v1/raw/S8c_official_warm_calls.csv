@@ -1,0 +1,4 @@
+rep,case,tag,tool,t_start,ms,ok,bytes,pixels
+0,main,step1,execute_blender_code,0.0002,26.003,True,278,0
+0,main,loop,execute_blender_code,0.0476,300025.457,False,90,0
+0,main,after,get_objects_summary,300.0735,15003.571,False,0,0

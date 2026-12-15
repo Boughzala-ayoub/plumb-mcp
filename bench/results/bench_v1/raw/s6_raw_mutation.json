@@ -1,0 +1,202 @@
+{
+ "A01": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A01.blend",
+  "mutated": false
+ },
+ "A02": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A02.blend",
+  "mutated": false
+ },
+ "A03": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A03.blend",
+  "mutated": false
+ },
+ "A04": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A04.blend",
+  "mutated": false
+ },
+ "A05": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A05.blend",
+  "mutated": false
+ },
+ "A06": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A06.blend",
+  "mutated": false
+ },
+ "A07": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A07.blend",
+  "mutated": false
+ },
+ "A08": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A08.blend",
+  "mutated": false
+ },
+ "A09": {
+  "failed": "TypeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A09.blend",
+  "mutated": false
+ },
+ "A10": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A10.blend",
+  "mutated": false
+ },
+ "A11": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A11.blend",
+  "mutated": false
+ },
+ "A12": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A12.blend",
+  "mutated": false
+ },
+ "A13": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A13.blend",
+  "mutated": false
+ },
+ "A14": {
+  "failed": "RuntimeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A14.blend",
+  "mutated": false
+ },
+ "A15": {
+  "failed": "RuntimeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A15.blend",
+  "mutated": false
+ },
+ "A16": {
+  "failed": "RuntimeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A16.blend",
+  "mutated": true
+ },
+ "A17": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A17.blend",
+  "mutated": true
+ },
+ "A18": {
+  "failed": "TypeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A18.blend",
+  "mutated": true
+ },
+ "A19": {
+  "failed": null,
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A19.blend",
+  "mutated": true
+ },
+ "A20": {
+  "failed": "SystemExit",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/A20.blend",
+  "mutated": false
+ },
+ "b_rem_01": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_rem_01.blend",
+  "mutated": false
+ },
+ "b_rem_02": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_rem_02.blend",
+  "mutated": false
+ },
+ "b_rem_03": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_rem_03.blend",
+  "mutated": false
+ },
+ "b_rem_04": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_rem_04.blend",
+  "mutated": false
+ },
+ "b_rem_05": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_rem_05.blend",
+  "mutated": false
+ },
+ "b_op_01": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_op_01.blend",
+  "mutated": false
+ },
+ "b_op_02": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_op_02.blend",
+  "mutated": false
+ },
+ "b_op_03": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_op_03.blend",
+  "mutated": false
+ },
+ "b_op_04": {
+  "failed": "AttributeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_op_04.blend",
+  "mutated": false
+ },
+ "b_sock_01": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_sock_01.blend",
+  "mutated": true
+ },
+ "b_sock_02": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_sock_02.blend",
+  "mutated": true
+ },
+ "b_sock_03": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_sock_03.blend",
+  "mutated": true
+ },
+ "b_sock_04": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_sock_04.blend",
+  "mutated": true
+ },
+ "b_poll_01": {
+  "failed": "RuntimeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_poll_01.blend",
+  "mutated": false
+ },
+ "b_poll_02": {
+  "failed": "RuntimeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_poll_02.blend",
+  "mutated": false
+ },
+ "b_poll_03": {
+  "failed": "RuntimeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_poll_03.blend",
+  "mutated": false
+ },
+ "b_part_01": {
+  "failed": "RuntimeError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_part_01.blend",
+  "mutated": true
+ },
+ "b_part_02": {
+  "failed": "KeyError",
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_part_02.blend",
+  "mutated": true
+ },
+ "b_blk_01": {
+  "failed": null,
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_blk_01.blend",
+  "mutated": false
+ },
+ "b_blk_02": {
+  "failed": null,
+  "path": "bench\\results\\bench_v1\\work\\s6_raw/b_blk_02.blend",
+  "mutated": true
+ }
+}

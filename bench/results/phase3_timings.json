@@ -1,0 +1,155 @@
+{
+ "_machine": {
+  "python": "3.11.0",
+  "when": "2026-12-15T02:11:02"
+ },
+ "e2e_stdio": {
+  "calls_ms": {
+   "bpy_lookup": [
+    1.9,
+    2.2
+   ],
+   "mesh_process": [
+    121.3
+   ],
+   "render_views": [
+    159.2,
+    498.1
+   ],
+   "rev_checkout": [
+    7.8,
+    2.2
+   ],
+   "rev_diff": [
+    1.0,
+    1.0
+   ],
+   "rev_log": [
+    1.8
+   ],
+   "run_python": [
+    23.4,
+    6.7,
+    1.3,
+    1.2
+   ],
+   "scene_edit": [
+    10.4,
+    1.8,
+    1.4,
+    9.5
+   ],
+   "scene_open": [
+    611.0,
+    41.8,
+    24.7
+   ],
+   "scene_query": [
+    1.4,
+    1.2,
+    1.4
+   ],
+   "scene_save": [
+    51.2,
+    6.8
+   ],
+   "status": [
+    46.0,
+    11.3
+   ],
+   "verify": [
+    1088.6
+   ]
+  },
+  "initialize_ms": 833.7,
+  "list_tools_ms": 2.6,
+  "schema_bytes": 8098,
+  "session_ms": 3872.3
+ },
+ "hint_tables": {
+  "attrs": 37,
+  "blocked": 11,
+  "enums": 5,
+  "kwargs": 10,
+  "modules": 1,
+  "nodes": 7,
+  "ops": 11,
+  "sockets": 16,
+  "types": 11
+ },
+ "lint_bundled_scripts": {
+  "absent_in_worker": 25,
+  "errors": {
+   "BLOCKED_OP": 7,
+   "STALE_API": 25
+  },
+  "false_positives": 0,
+  "files": 476,
+  "lines": 225670,
+  "ms": 4897,
+  "warnings": 12
+ },
+ "render_final_4x256_16spp": {
+  "device": "optix",
+  "estimate_mb": 516.0,
+  "ms": 1780,
+  "vram_delta_mb": 616.5
+ },
+ "render_forced_cpu_fallback_ms": 388,
+ "render_turntable_6x128_4spp": {
+  "device": "optix",
+  "frame_ms_mean": 288.7,
+  "ms": 1739
+ },
+ "rna_index": {
+  "build_and_write_ms": 363.0,
+  "build_ms": 295.0,
+  "bytes": 1252164,
+  "cached_call_ms": 32.1,
+  "cached_load_ms": 12.1,
+  "names": 6832,
+  "ops": 2498,
+  "structs": 4011
+ },
+ "run_python_timeout_2s_total_ms": 5633,
+ "run_python_warm_ms": {
+  "bare_exec_median": 1.9,
+  "guarded_median": 2.2,
+  "lint_median": 0.12
+ },
+ "s6_raw_validity_stale_corpus_a_ms": 2274,
+ "s6_raw_validity_stale_corpus_b_ms": 2217,
+ "s6_stale_corpus_a": {
+  "builder_strict": true,
+  "caught_pre_exec_all_failing_pct": 75.0,
+  "caught_pre_exec_stale_pct": 100.0,
+  "failing": 20,
+  "false_positives": 0,
+  "hint_correct_pct": 100.0,
+  "hinted_after_failure": 0,
+  "modern_rejected": 0,
+  "ms_median": 7.0,
+  "scene_intact_pct": 100.0,
+  "snippets": 25,
+  "stale": 13
+ },
+ "s6_stale_corpus_b": {
+  "builder_strict": false,
+  "caught_pre_exec_all_failing_pct": 75.0,
+  "caught_pre_exec_stale_pct": 100.0,
+  "failing": 20,
+  "false_positives": 0,
+  "hint_correct_pct": 100.0,
+  "hinted_after_failure": 0,
+  "modern_rejected": 0,
+  "ms_median": 6.3,
+  "scene_intact_pct": 100.0,
+  "snippets": 25,
+  "stale": 13
+ },
+ "status_vram": {
+  "free_mb": 3402,
+  "total_mb": 4096,
+  "used_mb": 693
+ }
+}

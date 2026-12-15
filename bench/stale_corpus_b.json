@@ -1,0 +1,279 @@
+{
+ "corpus": "S6 stale-API corpus, half B (Antigravity, authored blind to lint.py, unsealed at bench-v1)",
+ "builder_strict": false,
+ "blender": "5.2.5 LTS",
+ "author": "Antigravity (Reviewer & Tester, written blind to lint.py)",
+ "snippets": [
+  {
+   "id": "b_rem_01",
+   "category": "removed_attr",
+   "code": "import bpy\nbpy.data.objects['Cube'].data.use_auto_smooth = True\nresult = {'ok': True}\n",
+   "modern": "import bpy\nbpy.data.objects['Cube'].data.set_sharp_from_angle(angle=0.5236)\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "set_sharp_from_angle",
+    "Smooth by Angle",
+    "shade"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_rem_02",
+   "category": "removed_attr",
+   "code": "import bpy\nm = bpy.data.objects['Cube'].data\nm.auto_smooth_angle = 0.5\nresult = {'ok': True}\n",
+   "modern": "import bpy\nm = bpy.data.objects['Cube'].data\nm.set_sharp_from_angle(angle=0.5)\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "set_sharp_from_angle",
+    "Smooth by Angle",
+    "shade"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_rem_03",
+   "category": "removed_attr",
+   "code": "import bpy\nbpy.data.objects['Cube'].data.calc_normals_split()\nresult = {'ok': True}\n",
+   "modern": "import bpy\nn = len(bpy.data.objects['Cube'].data.corner_normals)\nresult = {'corner_normals': n}\n",
+   "fix_tokens": [
+    "corner_normals",
+    "removed",
+    "automatic"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_rem_04",
+   "category": "removed_attr",
+   "code": "import bpy\nbpy.data.materials['Default_PBR'].shadow_method = 'CLIP'\nresult = {'ok': True}\n",
+   "modern": "import bpy\nbpy.data.materials['Default_PBR'].surface_render_method = 'DITHERED'\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "shadow_method",
+    "surface_render_method",
+    "removed",
+    "EEVEE"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_rem_05",
+   "category": "removed_attr",
+   "code": "import bpy\nbpy.context.scene.eevee.use_bloom = True\nresult = {'ok': True}\n",
+   "modern": "import bpy\nbpy.context.scene.use_nodes = True\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "Glare",
+    "compositor",
+    "use_bloom",
+    "removed"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_op_01",
+   "category": "renamed_op",
+   "code": "import bpy, tempfile, os\nbpy.ops.export_scene.obj(filepath=os.path.join(tempfile.gettempdir(), 't.obj'))\nresult = {'ok': True}\n",
+   "modern": "import bpy, tempfile, os\nbpy.ops.wm.obj_export(filepath=os.path.join(tempfile.gettempdir(), 't.obj'))\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "wm.obj_export",
+    "obj_export",
+    "scene_save"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_op_02",
+   "category": "renamed_op",
+   "code": "import bpy\nbpy.ops.import_scene.obj(filepath='missing.obj')\nresult = {'ok': True}\n",
+   "modern": "import bpy\nresult = {'has_obj_import': hasattr(bpy.ops.wm, 'obj_import')}\n",
+   "fix_tokens": [
+    "wm.obj_import",
+    "obj_import"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_op_03",
+   "category": "renamed_op",
+   "code": "import bpy, tempfile, os\nbpy.ops.export_mesh.stl(filepath=os.path.join(tempfile.gettempdir(), 't.stl'))\nresult = {'ok': True}\n",
+   "modern": "import bpy, tempfile, os\nbpy.ops.wm.stl_export(filepath=os.path.join(tempfile.gettempdir(), 't.stl'))\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "wm.stl_export",
+    "stl_export",
+    "scene_save"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_op_04",
+   "category": "renamed_op",
+   "code": "import bpy\nbpy.ops.import_mesh.ply(filepath='missing.ply')\nresult = {'ok': True}\n",
+   "modern": "import bpy\nresult = {'has_ply_import': hasattr(bpy.ops.wm, 'ply_import')}\n",
+   "fix_tokens": [
+    "wm.ply_import",
+    "ply_import"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_sock_01",
+   "category": "renamed_socket",
+   "code": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Specular'].default_value = 0.5\nresult = {'ok': True}\n",
+   "modern": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Specular IOR Level'].default_value = 0.5\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "Specular IOR Level"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_sock_02",
+   "category": "renamed_socket",
+   "code": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Emission'].default_value = (1.0, 0.2, 0.1, 1.0)\nresult = {'ok': True}\n",
+   "modern": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Emission Color'].default_value = (1.0, 0.2, 0.1, 1.0)\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "Emission Color"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_sock_03",
+   "category": "renamed_socket",
+   "code": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Clearcoat'].default_value = 0.4\nresult = {'ok': True}\n",
+   "modern": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Coat Weight'].default_value = 0.4\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "Coat Weight"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_sock_04",
+   "category": "renamed_socket",
+   "code": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Transmission'].default_value = 0.7\nresult = {'ok': True}\n",
+   "modern": "import bpy\nmat = bpy.data.materials['Default_PBR']\nnode = mat.node_tree.nodes.new('ShaderNodeBsdfPrincipled')\nnode.inputs['Transmission Weight'].default_value = 0.7\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "Transmission Weight"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_poll_01",
+   "category": "poll",
+   "code": "import bpy\nbpy.ops.view3d.view_all()\nresult = {'ok': True}\n",
+   "modern": "import bpy\nresult = {'camera': bpy.context.scene.camera.name if bpy.context.scene.camera else None}\n",
+   "fix_tokens": [
+    "background",
+    "poll",
+    "area",
+    "view3d"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_poll_02",
+   "category": "poll",
+   "code": "import bpy\nbpy.ops.mesh.bevel(offset=0.05)\nresult = {'ok': True}\n",
+   "modern": "import bpy, bmesh\nme = bpy.data.objects['Cube'].data\nbm = bmesh.new(); bm.from_mesh(me)\nbmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.05, affect='EDGES')\nbm.to_mesh(me); bm.free()\nresult = {'ok': True}\n",
+   "fix_tokens": [
+    "poll",
+    "bmesh",
+    "EDIT",
+    "mode"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_poll_03",
+   "category": "poll",
+   "code": "import bpy\nbpy.context.view_layer.objects.active = None\nbpy.ops.object.mode_set(mode='EDIT')\nresult = {'ok': True}\n",
+   "modern": "import bpy\nresult = {'active': bpy.context.view_layer.objects.active.name if bpy.context.view_layer.objects.active else None}\n",
+   "fix_tokens": [
+    "poll",
+    "active",
+    "mode"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_part_01",
+   "category": "partial",
+   "code": "import bpy\nfor i in range(3):\n    m = bpy.data.meshes.new(f'Temp_{i}')\n    o = bpy.data.objects.new(f'Temp_{i}', m)\n    bpy.context.scene.collection.objects.link(o)\nraise RuntimeError('boom after 3 objects')\n",
+   "modern": "import bpy\nresult = {'count': len(bpy.data.objects)}\n",
+   "fix_tokens": [
+    "RuntimeError",
+    "boom"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_part_02",
+   "category": "partial",
+   "code": "import bpy\nbpy.data.objects['Cube'].location.x += 5.0\nbpy.data.objects['NonExistentObject'].location.z = 2.0\nresult = {'ok': True}\n",
+   "modern": "import bpy\nbpy.data.objects['Cube'].location.x += 0.0\nresult = {'x': bpy.data.objects['Cube'].location.x}\n",
+   "fix_tokens": [
+    "KeyError",
+    "NonExistentObject"
+   ],
+   "raw_expect": "exception"
+  },
+  {
+   "id": "b_blk_01",
+   "category": "blocked",
+   "code": "import bpy\nbpy.ops.wm.quit_blender()\nresult = {'ok': True}\n",
+   "modern": null,
+   "fix_tokens": [
+    "blocked",
+    "quit_blender"
+   ],
+   "raw_expect": "mutates"
+  },
+  {
+   "id": "b_blk_02",
+   "category": "blocked",
+   "code": "import bpy\nbpy.ops.wm.read_factory_settings()\nresult = {'ok': True}\n",
+   "modern": null,
+   "fix_tokens": [
+    "blocked",
+    "read_factory_settings",
+    "scene_open"
+   ],
+   "raw_expect": "mutates"
+  },
+  {
+   "id": "b_ctrl_01",
+   "category": "control",
+   "code": "import bpy\nme = bpy.data.objects['Cube'].data\nif hasattr(me, 'use_auto_smooth'):\n    me.use_auto_smooth = True\nelse:\n    me.set_sharp_from_angle(angle=0.5236)\nresult = {'ok': True}\n",
+   "modern": null,
+   "fix_tokens": [],
+   "raw_expect": "ok"
+  },
+  {
+   "id": "b_ctrl_02",
+   "category": "control",
+   "code": "import bpy\nmat = bpy.data.materials['Default_PBR']\nbsdf = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')\nbsdf.inputs['Specular IOR Level'].default_value = 0.6\nbsdf.inputs['Coat Weight'].default_value = 0.2\nbsdf.inputs['Emission Color'].default_value = (0.1, 0.1, 0.1, 1.0)\nresult = {'ok': True}\n",
+   "modern": null,
+   "fix_tokens": [],
+   "raw_expect": "ok"
+  },
+  {
+   "id": "b_ctrl_03",
+   "category": "control",
+   "code": "import bpy, bmesh\nme = bpy.data.meshes.new('Tet_Mesh')\nbm = bmesh.new()\nbmesh.ops.create_cone(bm, cap_ends=True, segments=3, radius1=0.2, radius2=0.0, depth=0.3)\nbm.to_mesh(me); bm.free()\no = bpy.data.objects.new('Tet', me)\nbpy.context.scene.collection.objects.link(o)\nresult = {'verts': len(me.vertices)}\n",
+   "modern": null,
+   "fix_tokens": [],
+   "raw_expect": "ok"
+  },
+  {
+   "id": "b_ctrl_04",
+   "category": "control",
+   "code": "import bpy\nbpy.context.scene.render.engine = 'CYCLES'\nbpy.context.scene.cycles.samples = 16\nresult = {'samples': bpy.context.scene.cycles.samples}\n",
+   "modern": null,
+   "fix_tokens": [],
+   "raw_expect": "ok"
+  },
+  {
+   "id": "b_ctrl_05",
+   "category": "control",
+   "code": "import bpy\nresult = {'objects': sorted(o.name for o in bpy.data.objects), 'materials': len(bpy.data.materials)}\n",
+   "modern": null,
+   "fix_tokens": [],
+   "raw_expect": "ok"
+  }
+ ]
+}

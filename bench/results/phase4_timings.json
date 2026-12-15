@@ -1,0 +1,180 @@
+{
+ "_machine": {
+  "python": "3.11.0",
+  "when": "2026-12-15T02:10:22"
+ },
+ "close_unresponsive_children_s": 10.06,
+ "polite_stop_fallback_kill_s": 2.03,
+ "stability_200_calls": {
+  "baseline": {
+   "calls": 26,
+   "native": 79.6,
+   "server": 75.8,
+   "worker": 214.1
+  },
+  "calls": 202,
+  "final": {
+   "calls": 202,
+   "native": 80.0,
+   "server": 77.1,
+   "worker": 213.6
+  },
+  "growth": {
+   "native": 0.005,
+   "server": 0.017,
+   "worker": -0.002
+  },
+  "series": [
+   {
+    "calls": 10,
+    "native": 79.5,
+    "server": 75.6,
+    "worker": 213.8
+   },
+   {
+    "calls": 18,
+    "native": 79.6,
+    "server": 75.7,
+    "worker": 214.0
+   },
+   {
+    "calls": 26,
+    "native": 79.6,
+    "server": 75.8,
+    "worker": 214.1
+   },
+   {
+    "calls": 34,
+    "native": 79.8,
+    "server": 75.8,
+    "worker": 214.2
+   },
+   {
+    "calls": 42,
+    "native": 79.8,
+    "server": 75.9,
+    "worker": 214.2
+   },
+   {
+    "calls": 50,
+    "native": 79.8,
+    "server": 75.9,
+    "worker": 214.3
+   },
+   {
+    "calls": 58,
+    "native": 79.8,
+    "server": 76.0,
+    "worker": 214.3
+   },
+   {
+    "calls": 66,
+    "native": 79.8,
+    "server": 76.0,
+    "worker": 214.4
+   },
+   {
+    "calls": 74,
+    "native": 79.8,
+    "server": 76.1,
+    "worker": 214.5
+   },
+   {
+    "calls": 82,
+    "native": 79.9,
+    "server": 76.1,
+    "worker": 214.5
+   },
+   {
+    "calls": 90,
+    "native": 80.0,
+    "server": 76.2,
+    "worker": 214.5
+   },
+   {
+    "calls": 98,
+    "native": 80.0,
+    "server": 76.2,
+    "worker": 214.5
+   },
+   {
+    "calls": 106,
+    "native": 80.0,
+    "server": 76.3,
+    "worker": 214.5
+   },
+   {
+    "calls": 114,
+    "native": 80.0,
+    "server": 76.3,
+    "worker": 214.5
+   },
+   {
+    "calls": 122,
+    "native": 80.0,
+    "server": 76.3,
+    "worker": 214.5
+   },
+   {
+    "calls": 130,
+    "native": 80.0,
+    "server": 76.4,
+    "worker": 213.5
+   },
+   {
+    "calls": 138,
+    "native": 80.0,
+    "server": 76.4,
+    "worker": 213.5
+   },
+   {
+    "calls": 146,
+    "native": 80.0,
+    "server": 76.5,
+    "worker": 213.6
+   },
+   {
+    "calls": 154,
+    "native": 80.0,
+    "server": 76.5,
+    "worker": 213.6
+   },
+   {
+    "calls": 162,
+    "native": 80.0,
+    "server": 76.6,
+    "worker": 213.6
+   },
+   {
+    "calls": 170,
+    "native": 80.0,
+    "server": 76.6,
+    "worker": 213.6
+   },
+   {
+    "calls": 178,
+    "native": 80.0,
+    "server": 76.7,
+    "worker": 213.6
+   },
+   {
+    "calls": 186,
+    "native": 80.0,
+    "server": 76.7,
+    "worker": 213.6
+   },
+   {
+    "calls": 194,
+    "native": 80.0,
+    "server": 76.8,
+    "worker": 213.6
+   },
+   {
+    "calls": 202,
+    "native": 80.0,
+    "server": 77.1,
+    "worker": 213.6
+   }
+  ]
+ }
+}

@@ -1,0 +1,251 @@
+{
+ "_machine": {
+  "python": "3.11.0",
+  "when": "2026-12-14T23:39:06"
+ },
+ "autofix_defect_combined": {
+  "applied": 7,
+  "autofix_ms": 2441.6,
+  "checker_assertions": {
+   "all_grounded": true,
+   "all_manifold": true,
+   "applied_scale": true,
+   "no_collateral_damage": true,
+   "no_interpenetration": true,
+   "outward_normals": true,
+   "tri_budget": true,
+   "uv_clean": true
+  }
+ },
+ "autofix_defect_floated_inset_support": {
+  "applied": 1,
+  "autofix_ms": 23.8,
+  "checker_assertions": {
+   "all_grounded": true,
+   "all_manifold": true,
+   "applied_scale": true,
+   "no_collateral_damage": true,
+   "no_interpenetration": true,
+   "outward_normals": true,
+   "tri_budget": true,
+   "uv_clean": true
+  }
+ },
+ "autofix_defect_floating_group": {
+  "applied": 1,
+  "autofix_ms": 23.1,
+  "checker_assertions": {
+   "all_grounded": true,
+   "all_manifold": true,
+   "applied_scale": true,
+   "no_collateral_damage": true,
+   "no_interpenetration": true,
+   "outward_normals": true,
+   "tri_budget": true,
+   "uv_clean": true
+  }
+ },
+ "contact_sheet_defect_combined": {
+  "markers": 160,
+  "ms": 900.2,
+  "native_ms": 895.9,
+  "passes": 5,
+  "size": 512,
+  "tris": 118100,
+  "views": 4
+ },
+ "s4_hard_surface_checker_noise_floor": {
+  "clean_vs_clean_mm": 12.37,
+  "limit_mm": 10.33
+ },
+ "s4_hard_surface_glb": {
+  "checker": {
+   "debris_removed": true,
+   "hausdorff_within_1pct": true,
+   "outward_normals": true,
+   "uv_in_unit_and_low_overlap": true,
+   "watertight_manifold": true,
+   "within_tri_budget": true
+  },
+  "checker_details": {
+   "hausdorff_ratio": 0.000596,
+   "tris": 2206,
+   "uv": {
+    "covered_px": 3069231,
+    "has_uv": true,
+    "out_of_unit_ratio": 0.0,
+    "overlap_ratio": 0.0,
+    "overlapped_px": 0
+   }
+  },
+  "stats": {
+   "hausdorff_ratio": 0.014055,
+   "tris": 2206,
+   "uv_overlap_ratio": 0.0,
+   "watertight": true
+  },
+  "steps_ms": {
+   "clean": 115.0,
+   "debris": 48.2,
+   "decimate": 99.9,
+   "fill_holes": 185.1,
+   "fix_normals": 98.6,
+   "load": 55.8,
+   "manifold_check": 7.9,
+   "uv_unwrap": 49.4,
+   "weld": 261.8
+  },
+  "true_hausdorff_vs_clean": {
+   "mm": 0.208,
+   "ratio": 0.000202
+  },
+  "wall_ms": 3702.0
+ },
+ "s4_statue_glb": {
+  "checker": {
+   "debris_removed": true,
+   "hausdorff_within_1pct": true,
+   "outward_normals": true,
+   "uv_in_unit_and_low_overlap": true,
+   "watertight_manifold": true,
+   "within_tri_budget": true
+  },
+  "checker_details": {
+   "hausdorff_ratio": 0.000349,
+   "tris": 20000,
+   "uv": {
+    "covered_px": 2487504,
+    "has_uv": true,
+    "out_of_unit_ratio": 0.0,
+    "overlap_ratio": 0.0,
+    "overlapped_px": 0
+   }
+  },
+  "stats": {
+   "hausdorff_ratio": 0.004008,
+   "tris": 20000,
+   "uv_overlap_ratio": 0.0,
+   "watertight": true
+  },
+  "steps_ms": {
+   "clean": 348.7,
+   "debris": 159.6,
+   "decimate": 643.1,
+   "fill_holes": 812.8,
+   "fix_normals": 312.0,
+   "load": 160.9,
+   "manifold_check": 53.1,
+   "uv_unwrap": 1656.4,
+   "weld": 738.0
+  },
+  "true_hausdorff_vs_clean": {
+   "mm": 0.389,
+   "ratio": 0.000242
+  },
+  "wall_ms": 8996.8
+ },
+ "s4_statue_ply": {
+  "checker": {
+   "debris_removed": true,
+   "hausdorff_within_1pct": true,
+   "outward_normals": true,
+   "uv_in_unit_and_low_overlap": true,
+   "watertight_manifold": true,
+   "within_tri_budget": true
+  },
+  "checker_details": {
+   "hausdorff_ratio": 0.000349,
+   "tris": 20000,
+   "uv": {
+    "covered_px": 2487504,
+    "has_uv": true,
+    "out_of_unit_ratio": 0.0,
+    "overlap_ratio": 0.0,
+    "overlapped_px": 0
+   }
+  },
+  "stats": {
+   "hausdorff_ratio": 0.004008,
+   "tris": 20000,
+   "uv_overlap_ratio": 0.0,
+   "watertight": true
+  },
+  "steps_ms": {
+   "clean": 345.6,
+   "debris": 162.8,
+   "decimate": 644.3,
+   "fill_holes": 793.4,
+   "fix_normals": 303.8,
+   "load": 180.3,
+   "manifold_check": 55.3,
+   "uv_unwrap": 1681.0,
+   "weld": 742.0
+  },
+  "true_hausdorff_vs_clean": {
+   "mm": 0.394,
+   "ratio": 0.000244
+  },
+  "wall_ms": 9130.6
+ },
+ "s4_torus_knot_glb": {
+  "checker": {
+   "debris_removed": true,
+   "hausdorff_within_1pct": true,
+   "outward_normals": true,
+   "uv_in_unit_and_low_overlap": true,
+   "watertight_manifold": true,
+   "within_tri_budget": true
+  },
+  "checker_details": {
+   "hausdorff_ratio": 0.000343,
+   "tris": 20000,
+   "uv": {
+    "covered_px": 1544278,
+    "has_uv": true,
+    "out_of_unit_ratio": 0.0,
+    "overlap_ratio": 0.0,
+    "overlapped_px": 0
+   }
+  },
+  "stats": {
+   "hausdorff_ratio": 0.003601,
+   "tris": 20000,
+   "uv_overlap_ratio": 0.0,
+   "watertight": true
+  },
+  "steps_ms": {
+   "clean": 192.3,
+   "debris": 87.4,
+   "decimate": 411.2,
+   "fill_holes": 381.5,
+   "fix_normals": 174.8,
+   "load": 104.1,
+   "manifold_check": 60.4,
+   "uv_unwrap": 1497.6,
+   "weld": 466.9
+  },
+  "true_hausdorff_vs_clean": {
+   "mm": 0.626,
+   "ratio": 0.000331
+  },
+  "wall_ms": 6599.8
+ },
+ "verify_tier1_defect_combined": {
+  "cold_ms": 566.3,
+  "cold_native_ms": 499.6,
+  "gate_ms": 2000,
+  "tris": 118100,
+  "warm_ms": [
+   108.0,
+   109.9,
+   109.9,
+   111.7,
+   113.6
+  ],
+  "warm_p50_ms": 109.9
+ },
+ "xatlas_crash_fallback_ico6": {
+  "ms": 4233.67,
+  "smart_project_ms": 715.3
+ }
+}

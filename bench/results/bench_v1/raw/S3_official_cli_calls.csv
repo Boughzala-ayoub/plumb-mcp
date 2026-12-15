@@ -1,0 +1,14 @@
+rep,case,tag,tool,t_start,ms,ok,bytes,pixels
+0,main,step1,execute_blender_code_for_cli,0.0001,2758.246,True,206,0
+0,main,step2,execute_blender_code_for_cli,2.7661,2729.963,True,876,0
+0,main,step3,execute_blender_code_for_cli,5.4963,2743.361,True,1084,0
+0,main,step4,execute_blender_code_for_cli,8.24,2742.972,True,1072,0
+0,main,step5,execute_blender_code_for_cli,10.9831,2739.216,True,1072,0
+0,main,step6,execute_blender_code_for_cli,13.7225,2729.23,True,1060,0
+0,main,step7,execute_blender_code_for_cli,16.452,2742.191,True,868,0
+0,main,step8,execute_blender_code_for_cli,19.1943,2750.664,True,730,0
+0,main,step9,execute_blender_code_for_cli,21.9454,2726.905,True,4049,0
+0,main,step10,execute_blender_code_for_cli,24.6725,2757.233,True,702,0
+0,main,destroy,execute_blender_code_for_cli,27.4298,2733.994,True,1456,0
+0,main,recover,execute_blender_code_for_cli,30.1718,2726.028,True,1133,0
+0,main,dark,execute_blender_code_for_cli,32.898,2781.56,True,1145,0

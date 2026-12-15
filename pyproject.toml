@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plumb-mcp"
+version = "0.0.1"
+description = "Headless Blender MCP server: versioned edits, numeric geometry checks, native mesh work"
+requires-python = ">=3.11,<3.12"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+dependencies = [
+    "mcp==1.30.0",          # same 1.x the official server resolves to (mcp[cli]>=1.2.0,<2)
+    "numpy",
+    "scipy",
+    "trimesh",
+    "manifold3d==4.0.0",
+    "fast-simplification",
+    "xatlas",
+    "embreex",
+    "rtree",
+    "psutil",
+    "nvidia-ml-py",
+    "Pillow",
+]
+
+[project.optional-dependencies]
+bench = ["matplotlib", "imageio-ffmpeg"]
+dev = ["pytest"]
+
+[project.scripts]
+plumb-mcp = "plumb_mcp.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/Boughzala-ayoub/plumb-mcp"
+Repository = "https://github.com/Boughzala-ayoub/plumb-mcp"
+Issues = "https://github.com/Boughzala-ayoub/plumb-mcp/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["third_party", ".venv", ".venv-official", ".*"]
+markers = [
+    "unit: no Blender",
+    "blender: needs PLUMB_BLENDER",
+    "e2e: MCP stdio end to end",
+    "official: official blender_mcp server on this machine",
+]

@@ -1,0 +1,87 @@
+{
+ "run_id": "2026-12-15T01-11-57Z_c965b2",
+ "provenance": {
+  "machine": {
+   "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+   "cores": 10,
+   "threads": 16,
+   "ram_gb": 15.6,
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+   "driver": "592.00",
+   "vram": "4096 MiB",
+   "os": "Windows 11 CoreSingleLanguage 10.0.26300"
+  },
+  "blender": {
+   "version": "5.2.5 LTS",
+   "sha256": "f926b97f1431b9afc4bef46505e21368a3afa5947200e3c7a7c096f877b0e59e",
+   "path": "<LOCALAPPDATA>\\plumb\\blender\\blender-5.2.5-windows-x64\\blender.exe"
+  },
+  "plumb": {
+   "git_sha": "b7f0dbf23aead01ca45af78712f0ab69b6e21ef4",
+   "dirty": true
+  },
+  "official": {
+   "repo": "https://projects.blender.org/lab/blender_mcp",
+   "commit": "dbbf836",
+   "blender_mcp_version": "1.0.2"
+  },
+  "mcp_sdk": "1.30.0",
+  "traces_tag": "bench-v1",
+  "free_ram_mb_at_start": 3896,
+  "ac_power": true,
+  "allow_battery": false,
+  "allow_low_ram": false,
+  "power_plan": "GUID du mode de gestion de l\u00d4\u00c7\u00d6alimentation\u252c\u00e1: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance)",
+  "official_cli_shim": "bench/official_cli_shim.py (stdin=DEVNULL)",
+  "probe_delay_ms": {
+   "median": 2050.5,
+   "samples": [
+    2052.6,
+    2043.9,
+    2050.5,
+    2055.0,
+    2047.3
+   ]
+  },
+  "fixture_seed": 4207,
+  "checker_passed": null,
+  "warm_up_launch_ms": 626.2
+ },
+ "config": {
+  "n": 5,
+  "n_cold": 5,
+  "quick": false,
+  "seed": 20261215,
+  "order": "randomized-interleaved",
+  "plumb_idle_s": 30,
+  "scenarios": [
+   "S1a",
+   "S1b",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7",
+   "S8a",
+   "S8b",
+   "S8c"
+  ],
+  "systems": [
+   "plumb",
+   "official_warm",
+   "official_cli"
+  ],
+  "fixture_seed": 4207
+ },
+ "argv": [
+  "--n",
+  "5",
+  "--fixture-seed",
+  "4207",
+  "--seed",
+  "20261215",
+  "--out",
+  "bench\\results\\bench_v1"
+ ]
+}

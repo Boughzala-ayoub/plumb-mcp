@@ -1,0 +1,8 @@
+{
+  "tag": "bench-v1",
+  "drawn_by": "Antigravity (Independent Reviewer & Tester)",
+  "drawn_at": "2026-12-15T02:11:00+01:00",
+  "note": "Fresh held-out seeds drawn after all Plumb engine/linter/harness code was frozen and audited. Dev seeds 1..9 were used during development only.",
+  "fixture_seed": 4207,
+  "order_seed": 20261215
+}

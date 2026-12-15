@@ -1,0 +1,973 @@
+{
+  "SP1": {
+    "ok": true,
+    "undo_poll": false,
+    "undo_push_poll": true,
+    "undo_ms": 3.9879000032669865,
+    "objects_before_after_undo": [
+      3,
+      3
+    ],
+    "undo_restored": true,
+    "undo_poll_after_push": false,
+    "multi_edit_restored": {
+      "vertex": true,
+      "location_x": true,
+      "node_value": true,
+      "frame_end": true
+    },
+    "spike_wall_s": 0.6,
+    "ran_at": "2026-12-14T20:13:52"
+  },
+  "SP2": {
+    "ok": true,
+    "fixture": {
+      "ok": true,
+      "scene": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.blend",
+      "image_raw": "//tex\\checker.png",
+      "library_raw": "//lib\\lib.blend"
+    },
+    "steps": [
+      {
+        "req": "ping",
+        "args": {},
+        "rtt_ms": 0.2,
+        "ok": true,
+        "result": {
+          "pong": true,
+          "objects": 3
+        }
+      },
+      {
+        "req": "open",
+        "args": {
+          "path": "scene.blend"
+        },
+        "rtt_ms": 10.6,
+        "ok": true,
+        "result": {
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.blend",
+          "is_dirty": false,
+          "image_raw": "//tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      },
+      {
+        "req": "snapshot",
+        "args": {
+          "path": "r0001.blend",
+          "remap": true
+        },
+        "rtt_ms": 54.5,
+        "ok": true,
+        "result": {
+          "ms": 54.09089999739081,
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.blend",
+          "is_dirty": false,
+          "image_raw": "//tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      },
+      {
+        "req": "snapshot",
+        "args": {
+          "path": "r0001_noremap.blend",
+          "remap": false
+        },
+        "rtt_ms": 5.0,
+        "ok": true,
+        "result": {
+          "ms": 4.636000005120877,
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.blend",
+          "is_dirty": false,
+          "image_raw": "//tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      },
+      {
+        "req": "open",
+        "args": {
+          "path": "r0001.blend"
+        },
+        "rtt_ms": 9.0,
+        "ok": true,
+        "result": {
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\r0001.blend",
+          "is_dirty": false,
+          "image_raw": "//..\\..\\tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\..\\..\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//..\\..\\lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\..\\..\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      },
+      {
+        "req": "ping",
+        "args": {},
+        "rtt_ms": 0.2,
+        "ok": true,
+        "result": {
+          "pong": true,
+          "objects": 1
+        }
+      },
+      {
+        "req": "snapshot",
+        "args": {
+          "path": "scene_saved.blend",
+          "remap": true
+        },
+        "rtt_ms": 4.9,
+        "ok": true,
+        "result": {
+          "ms": 4.5699999973294325,
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\r0001.blend",
+          "is_dirty": false,
+          "image_raw": "//..\\..\\tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\..\\..\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//..\\..\\lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\..\\..\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      },
+      {
+        "req": "open",
+        "args": {
+          "path": "r0001_noremap.blend"
+        },
+        "rtt_ms": 5.5,
+        "ok": true,
+        "result": {
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\r0001_noremap.blend",
+          "is_dirty": false,
+          "image_raw": "//tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\tex\\checker.png",
+          "image_exists": false,
+          "image_has_data": false,
+          "library_raw": "//lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.plumb\\revs\\lib\\lib.blend",
+          "library_exists": false,
+          "library_is_missing": true,
+          "libcube_linked_ok": false
+        }
+      },
+      {
+        "req": "ping",
+        "args": {},
+        "rtt_ms": 0.2,
+        "ok": true,
+        "result": {
+          "pong": true,
+          "objects": 1
+        }
+      },
+      {
+        "req": "open",
+        "args": {
+          "path": "scene_saved.blend"
+        },
+        "rtt_ms": 10.3,
+        "ok": true,
+        "result": {
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene_saved.blend",
+          "is_dirty": false,
+          "image_raw": "//tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      },
+      {
+        "req": "open",
+        "args": {
+          "path": "scene.blend"
+        },
+        "rtt_ms": 8.6,
+        "ok": true,
+        "result": {
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.blend",
+          "is_dirty": false,
+          "image_raw": "//tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      },
+      {
+        "req": "paths",
+        "args": {},
+        "rtt_ms": 0.2,
+        "ok": true,
+        "result": {
+          "bpy.data.filepath": "<repo>\\.plumb_phase0\\sp2_fixture\\scene.blend",
+          "is_dirty": false,
+          "image_raw": "//tex\\checker.png",
+          "image_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\tex\\checker.png",
+          "image_exists": true,
+          "image_has_data": false,
+          "library_raw": "//lib\\lib.blend",
+          "library_abs": "<repo>\\.plumb_phase0\\sp2_fixture\\lib\\lib.blend",
+          "library_exists": true,
+          "library_is_missing": false,
+          "libcube_linked_ok": true
+        }
+      }
+    ],
+    "spike_wall_s": 1.4,
+    "ran_at": "2026-12-14T20:13:53"
+  },
+  "SP3": {
+    "ok": true,
+    "room70": {
+      "tris": 840,
+      "save_copy_ms": [
+        57.8,
+        5.2,
+        5.5,
+        5.1,
+        5.8
+      ],
+      "save_median_ms": 5.5,
+      "bytes": 851219,
+      "open_mainfile_ms": 8.2,
+      "hash_all_attributes_ms": 1.3
+    },
+    "grid_1M": {
+      "tris": 1002528,
+      "save_copy_ms": [
+        16.5,
+        15.6,
+        14.1,
+        14.3,
+        15.8
+      ],
+      "save_median_ms": 15.6,
+      "bytes": 32632772,
+      "open_mainfile_ms": 20.5,
+      "hash_all_attributes_ms": 239.3
+    },
+    "spike_wall_s": 1.5,
+    "ran_at": "2026-12-14T20:13:55"
+  },
+  "SP4": {
+    "ok": true,
+    "static_engine_enum": [
+      "BLENDER_EEVEE"
+    ],
+    "render_engine_subclasses": [
+      "CYCLES",
+      "HydraRenderEngine"
+    ],
+    "BLENDER_WORKBENCH": {
+      "ok": true,
+      "ms": 1116
+    },
+    "CYCLES": {
+      "ok": true,
+      "ms": 484
+    },
+    "BLENDER_EEVEE": {
+      "ok": true,
+      "ms": 360
+    },
+    "tris": 122880,
+    "spike_wall_s": 2.8,
+    "ran_at": "2026-12-14T20:13:58"
+  },
+  "SP5+SP9": {
+    "OPTIX": {
+      "ok": true,
+      "compute_device_types": [],
+      "devices": [
+        {
+          "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+          "type": "OPTIX",
+          "use": true
+        },
+        {
+          "name": "12th Gen Intel Core i7-12650H",
+          "type": "CPU",
+          "use": false
+        }
+      ],
+      "tris": 122880,
+      "device_used": "GPU",
+      "render_ms_first_warm": [
+        1338,
+        1168
+      ],
+      "denoiser": "OPENIMAGEDENOISE",
+      "wall_s": 3.4,
+      "vram_baseline_mb": 693,
+      "vram_peak_delta_mb": 637,
+      "job": {
+        "peak_process_commit_mb": 1639.2,
+        "peak_job_commit_mb": 1639.2,
+        "cpu_user_s": 20.953125,
+        "cpu_kernel_s": 1.546875,
+        "io_write_bytes": 1196476,
+        "io_read_bytes": 28103342,
+        "processes_total": 1
+      },
+      "job_cap_mb": 3072
+    },
+    "CPU": {
+      "ok": true,
+      "compute_device_types": [],
+      "devices": [],
+      "tris": 122880,
+      "device_used": "CPU",
+      "render_ms_first_warm": [
+        1806,
+        1685
+      ],
+      "denoiser": "OPENIMAGEDENOISE",
+      "wall_s": 4.3,
+      "vram_baseline_mb": 693,
+      "vram_peak_delta_mb": 0,
+      "job": {
+        "peak_process_commit_mb": 759.2,
+        "peak_job_commit_mb": 759.2,
+        "cpu_user_s": 49.8125,
+        "cpu_kernel_s": 1.0,
+        "io_write_bytes": 409713,
+        "io_read_bytes": 18706722,
+        "processes_total": 1
+      },
+      "job_cap_mb": 3072
+    },
+    "cap_1024mb_alloc_1500mb": {
+      "ok": true,
+      "allocated_mb": 0,
+      "memory_error": true,
+      "job": {
+        "peak_process_commit_mb": 251.0,
+        "peak_job_commit_mb": 251.0,
+        "cpu_user_s": 0.484375,
+        "cpu_kernel_s": 0.0625,
+        "io_write_bytes": 406,
+        "io_read_bytes": 10851398,
+        "processes_total": 1
+      }
+    },
+    "cap_1024mb_alloc_300mb": {
+      "ok": true,
+      "allocated_mb": 300
+    },
+    "kill_on_job_close": {
+      "exited": true,
+      "ms": 18.1
+    },
+    "ok": true,
+    "spike_wall_s": 11.9,
+    "ran_at": "2026-12-14T20:14:10"
+  },
+  "SP6": {
+    "tris": 122880,
+    "rays_per_view": 262144,
+    "ms_per_view": {
+      "front": 117.0,
+      "right": 37.8,
+      "top": 41.3,
+      "iso": 41.4
+    },
+    "hits_per_view": {
+      "front": 34180,
+      "right": 22792,
+      "top": 34180,
+      "iso": 34200
+    },
+    "total_ms_4_views": 237.5,
+    "engine": "trimesh.ray.ray_pyembree",
+    "ok": true,
+    "spike_wall_s": 0.3,
+    "ran_at": "2026-12-14T20:14:10"
+  },
+  "SP7": {
+    "port": 60838,
+    "127.0.0.1": {
+      "median_ms": 2032.2,
+      "min_ms": 2015.6,
+      "max_ms": 2054.7,
+      "outcomes": [
+        "refused"
+      ]
+    },
+    "localhost": {
+      "median_ms": 2026.0,
+      "min_ms": 2009.9,
+      "max_ms": 2046.9,
+      "outcomes": [
+        "refused"
+      ]
+    },
+    "getaddrinfo_localhost_AF_INET": [
+      "127.0.0.1"
+    ],
+    "getaddrinfo_localhost_any": [
+      "::1",
+      "127.0.0.1"
+    ],
+    "ok": true,
+    "spike_wall_s": 40.6,
+    "ran_at": "2026-12-14T20:24:28"
+  },
+  "SP8": {
+    "version": "4.0.0",
+    "module": [
+      "CircularQuality",
+      "CrossSection",
+      "Error",
+      "ExecutionContext",
+      "JoinType",
+      "MIN_RELATIVE_PRECISION",
+      "Manifold",
+      "ManifoldCancelled",
+      "ManifoldError",
+      "Mesh",
+      "Mesh64",
+      "OpType",
+      "RayHit",
+      "triangulate",
+      "version"
+    ],
+    "Manifold": [
+      "as_original",
+      "batch_boolean",
+      "batch_hull",
+      "bounding_box",
+      "calculate_curvature",
+      "calculate_normals",
+      "cube",
+      "cylinder",
+      "decompose",
+      "extrude",
+      "genus",
+      "get_precision",
+      "hull",
+      "hull_points",
+      "is_empty",
+      "level_set",
+      "min_gap",
+      "minkowski_difference",
+      "minkowski_sum",
+      "mirror",
+      "num_edge",
+      "num_prop",
+      "num_prop_vert",
+      "num_tri",
+      "num_vert",
+      "original_id",
+      "project",
+      "ray_cast",
+      "refine",
+      "refine_to_length",
+      "refine_to_tolerance",
+      "remove_degenerates",
+      "reserve_ids",
+      "revolve",
+      "rotate",
+      "scale",
+      "set_properties",
+      "simplify",
+      "slice",
+      "smooth_by_normals",
+      "sphere",
+      "split",
+      "split_by_plane",
+      "status",
+      "surface_area",
+      "tetrahedron",
+      "to_mesh",
+      "to_mesh64",
+      "transform",
+      "translate",
+      "trim_by_plane",
+      "volume",
+      "warp",
+      "warp_batch",
+      "winding_number",
+      "with_context",
+      "with_precision"
+    ],
+    "CrossSection": [
+      "area",
+      "batch_boolean",
+      "batch_hull",
+      "bounds",
+      "circle",
+      "decompose",
+      "even_odd",
+      "extrude",
+      "hull",
+      "hull_points",
+      "is_empty",
+      "mirror",
+      "non_zero",
+      "num_contour",
+      "num_vert",
+      "offset",
+      "revolve",
+      "rotate",
+      "scale",
+      "simplify",
+      "square",
+      "to_polygons",
+      "transform",
+      "translate",
+      "warp",
+      "warp_batch",
+      "winding_number"
+    ],
+    "Mesh": [
+      "backside",
+      "face_id",
+      "get_run_transform",
+      "halfedge_tangent",
+      "has_normals",
+      "merge",
+      "merge_from_vert",
+      "merge_to_vert",
+      "run_flags",
+      "run_index",
+      "run_original_id",
+      "run_transform",
+      "tri_verts",
+      "vert_properties"
+    ],
+    "calls": {
+      "Manifold(Mesh(vert_properties=f32[n,3], tri_verts=u32[m,3])).volume()": {
+        "ok": true,
+        "value": 1.0
+      },
+      "status() on closed box": {
+        "ok": true,
+        "value": "No error"
+      },
+      "status() on open box": {
+        "ok": false,
+        "error": "ManifoldError: Not manifold"
+      },
+      "(a ^ b).volume()  [intersection, expect 0.5]": {
+        "ok": true,
+        "value": 0.5
+      },
+      "Manifold.batch_boolean([a, b], OpType.Intersect).volume()": {
+        "ok": true,
+        "value": 0.5
+      },
+      "(a + b).volume()  [union, expect 1.5]": {
+        "ok": true,
+        "value": 1.5
+      },
+      "a.min_gap(far, 1.0)  [expect 0.3]": {
+        "ok": true,
+        "value": 0.30000001192092896
+      },
+      "a.min_gap(far, 0.1)  [beyond search length]": {
+        "ok": true,
+        "value": 0.1
+      },
+      "a.min_gap(b, 1.0)  [overlapping]": {
+        "ok": true,
+        "value": 0.0
+      },
+      "CrossSection([poly]).area()": {
+        "ok": true,
+        "value": 1.0
+      },
+      "CrossSection.batch_boolean([s1, s2], OpType.Add).area()  [expect 1.5]": {
+        "ok": true,
+        "value": 1.5
+      },
+      "(s1 + s2).area()": {
+        "ok": true,
+        "value": 1.5
+      },
+      "CrossSection([tri, tri]).area()  [positive rule = union of CCW tris, expect 0.875]": {
+        "ok": true,
+        "value": 0.875
+      },
+      "CrossSection.non_zero([tri, tri]).area()  [expect 0.875]": {
+        "ok": true,
+        "value": 0.875
+      },
+      "CrossSection([CW tri]).area()  [positive rule drops CW, expect 0]": {
+        "ok": true,
+        "value": 0.0
+      },
+      "UV overlap: 80,000-tri grid, no overlap (expect 0)": {
+        "ok": true,
+        "value": {
+          "tris": 80000,
+          "sum_area": 1.0,
+          "union_area": 0.9999999999999951,
+          "overlap_ratio": 0.0,
+          "union_ms": 62.3
+        }
+      },
+      "UV overlap: same grid stacked twice, 160,000 tris (expect 0.5)": {
+        "ok": true,
+        "value": {
+          "tris": 160000,
+          "sum_area": 2.0,
+          "union_area": 0.9999999999999951,
+          "overlap_ratio": 0.5,
+          "union_ms": 133.7
+        }
+      },
+      "Manifold.to_mesh().tri_verts.shape": {
+        "ok": true,
+        "value": [
+          12,
+          3
+        ]
+      }
+    },
+    "ok": true,
+    "spike_wall_s": 0.2,
+    "ran_at": "2026-12-14T20:14:51"
+  },
+  "SP10": {
+    "ok": true,
+    "blender": "5.2.5 LTS",
+    "python": "3.13.13 (main, May  8 2026, 12:37:03) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.3.4",
+    "user_resource": "<repo>\\.plumb_phase0\\blender_user",
+    "tempdir": "~\\AppData\\Local\\Temp\\blender_a23120\\",
+    "spike_wall_s": 0.7,
+    "ran_at": "2026-12-14T20:14:51"
+  },
+  "SP11": {
+    "ok": true,
+    "install_exit": 0,
+    "appdata_blender_foundation_before": null,
+    "appdata_blender_foundation_after": null,
+    "resource_path_user": "<repo>\\.plumb_phase0\\sp11_user",
+    "extension_enabled_without_factory_startup": "True",
+    "iso_has_userpref": true,
+    "iso_has_extension": true,
+    "spike_wall_s": 1.6,
+    "ran_at": "2026-12-14T20:14:53"
+  },
+  "SP12": {
+    "input": {
+      "tris": 327680,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "duplicate_half_edges": 0,
+      "manifold3d": "No error, genus 0"
+    },
+    "damaged": {
+      "tris": 326198,
+      "deleted": 1482,
+      "deleted_pct": 0.45,
+      "pinch_vertex_fan": 6,
+      "boundary_edges": 606,
+      "nonmanifold_edges": 0,
+      "duplicate_half_edges": 0,
+      "manifold3d": "ManifoldError: Not manifold"
+    },
+    "filled": {
+      "ms": 130.0,
+      "walks": 41,
+      "loops": 42,
+      "broken_loops": 0,
+      "loop_size_max": 15,
+      "loops_of_3": 2,
+      "tris": 326800,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "duplicate_half_edges": 0,
+      "manifold3d": "No error, genus 0"
+    },
+    "filled_then_decimated": {
+      "ms": 321.2,
+      "tris": 20000,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "duplicate_half_edges": 0,
+      "manifold3d": "No error, genus 0"
+    },
+    "decimated_damaged_then_filled": {
+      "ms": 226.4,
+      "tris": 19999,
+      "boundary_edges": 21,
+      "nonmanifold_edges": 0,
+      "duplicate_half_edges": 0,
+      "manifold3d": "ManifoldError: Not manifold",
+      "then_filled": {
+        "ms": 5.4,
+        "walks": 7,
+        "loops": 7,
+        "broken_loops": 0,
+        "loop_size_max": 3,
+        "loops_of_3": 7,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "duplicate_half_edges": 0,
+        "manifold3d": "No error, genus 0"
+      }
+    },
+    "ok": true,
+    "spike_wall_s": 6.2,
+    "ran_at": "2026-12-14T20:14:59"
+  },
+  "SP13": {
+    "ok": true,
+    "matrix": {
+      "transform": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "Object"
+            ]
+          ]
+        }
+      },
+      "material_node_value": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "Material",
+              "Mesh",
+              "Object",
+              "ShaderNodeTree"
+            ]
+          ]
+        }
+      },
+      "light_energy": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "Object",
+              "PointLight",
+              "ShaderNodeTree"
+            ]
+          ]
+        }
+      },
+      "world_color": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "ShaderNodeTree",
+              "World"
+            ]
+          ]
+        }
+      },
+      "scene_frame_end": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "Scene"
+            ]
+          ]
+        }
+      },
+      "render_samples": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        }
+      },
+      "vertex_group_weight": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "Mesh",
+              "Object"
+            ]
+          ]
+        }
+      },
+      "sharp_edge_attr": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "Mesh",
+              "Object"
+            ]
+          ]
+        }
+      },
+      "custom_property": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        }
+      },
+      "mesh_vertex_co": {
+        "no_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": false,
+          "update_id_types": []
+        },
+        "with_update": {
+          "was_dirty_before": false,
+          "is_dirty": false,
+          "depsgraph_fired": true,
+          "update_id_types": [
+            [
+              "Mesh",
+              "Object"
+            ]
+          ]
+        }
+      }
+    },
+    "spike_wall_s": 0.8,
+    "ran_at": "2026-12-14T20:15:00"
+  },
+  "SP14": {
+    "ok": true,
+    "modifier_apply_poll": true,
+    "modifier_apply": {
+      "ok": true,
+      "verts_before_after": [
+        8,
+        56
+      ],
+      "modifiers_left": 0
+    },
+    "modifier_apply_with_shape_keys": {
+      "ok": false,
+      "error": "Error: Modifier cannot be applied to a mesh with shape keys"
+    },
+    "multi_user_users_before": 2,
+    "modifier_apply_multi_user": {
+      "ok": false,
+      "error": "Error: Modifiers cannot be applied to multi-user data"
+    },
+    "has_set_sharp_from_angle": true,
+    "has_shade_smooth": true,
+    "sharp_edges_at_10deg": 120,
+    "sharp_edges_at_30deg": 0,
+    "faces_smooth": true,
+    "has_mesh_transform": true,
+    "has_mesh_flip_normals": true,
+    "spike_wall_s": 0.6,
+    "ran_at": "2026-12-14T20:15:01"
+  }
+}

@@ -1,0 +1,256 @@
+{
+ "A01:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'Mesh' object has no attribute 'use_auto_smooth'",
+  "ok": false,
+  "started": true
+ },
+ "A01:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A02:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'SceneEEVEE' object has no attribute 'use_ssr'",
+  "ok": false,
+  "started": true
+ },
+ "A02:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A03:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'Material' object has no attribute 'shadow_method'",
+  "ok": false,
+  "started": true
+ },
+ "A03:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A04:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'Mesh' object has no attribute 'calc_normals_split'",
+  "ok": false,
+  "started": true
+ },
+ "A04:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A05:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'Object' object has no attribute 'face_maps'",
+  "ok": false,
+  "started": true
+ },
+ "A05:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A06:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "Calling operator \"bpy.ops.export_scene.obj\" error, could not be found",
+  "ok": false,
+  "path_exists": false,
+  "started": true
+ },
+ "A06:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "path_exists": true,
+  "started": true
+ },
+ "A07:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "Calling operator \"bpy.ops.export_mesh.stl\" error, could not be found",
+  "ok": false,
+  "path_exists": false,
+  "started": true
+ },
+ "A07:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "path_exists": true,
+  "started": true
+ },
+ "A08:code": {
+  "exc": "AttributeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "Calling operator \"bpy.ops.object.lamp_add\" error, could not be found",
+  "ok": false,
+  "started": true
+ },
+ "A08:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A09:code": {
+  "exc": "TypeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "Converting py args to operator properties:: keyword \"use_auto_smooth\" unrecognized",
+  "ok": false,
+  "started": true
+ },
+ "A09:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A10:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Specular\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "A10:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A11:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Subsurface\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "A11:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A12:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Emission\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "A12:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A13:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Clearcoat\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "A13:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A14:code": {
+  "exc": "RuntimeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "Operator bpy.ops.mesh.subdivide.poll() failed, context is incorrect",
+  "ok": false,
+  "started": true
+ },
+ "A14:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A15:code": {
+  "exc": "RuntimeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "Operator bpy.ops.view3d.snap_cursor_to_center.poll() failed, context is incorrect",
+  "ok": false,
+  "started": true
+ },
+ "A15:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A16:code": {
+  "exc": "RuntimeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "Operator bpy.ops.object.modifier_apply.poll() failed, context is incorrect",
+  "ok": false,
+  "started": true
+ },
+ "A16:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A17:code": {
+  "exc": "KeyError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "'bpy_prop_collection[key]: key \"Spere\" not found'",
+  "ok": false,
+  "started": true
+ },
+ "A17:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A18:code": {
+  "exc": "TypeError",
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "msg": "bpy_struct: item.attr = val: BevelModifier.segments expected an int type, not str",
+  "ok": false,
+  "started": true
+ },
+ "A18:modern": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "A19:code": {
+  "filepath": "<LOCALAPPDATA>\\Temp\\plumb_corpus_a_a19.blend",
+  "ok": true,
+  "path_exists": true,
+  "started": true
+ },
+ "A20:code": {
+  "started": true
+ },
+ "C01:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "C02:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "C03:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "C04:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ },
+ "C05:code": {
+  "filepath": "<TEMP>\\pytest\\pytest-66\\test_raw_validity_stale_corpus0\\raw_all.blend",
+  "ok": true,
+  "started": true
+ }
+}

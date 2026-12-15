@@ -1,0 +1,4 @@
+rep,case,tag,tool,t_start,ms,ok,bytes,pixels
+0,main,step1,execute_blender_code_for_cli,0.0002,2728.366,True,206,0
+0,main,loop,execute_blender_code_for_cli,2.7368,122076.059,False,83,0
+0,main,after,get_blendfile_summary_datablocks_for_cli,124.8132,2737.203,True,514,0

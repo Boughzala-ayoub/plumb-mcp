@@ -1,0 +1,266 @@
+{
+ "xatlas": "0.0.11",
+ "seed": 1,
+ "ladder": [
+  20000,
+  40000,
+  60000,
+  81920,
+  100000,
+  140000
+ ],
+ "phase0_crash_tris": 81920,
+ "meshes": {
+  "statue": {
+   "repaired_tris": 403152,
+   "largest_ok_tris": 140000,
+   "smallest_crash_tris": null,
+   "trials": [
+    {
+     "target": 20000,
+     "tris": 20000,
+     "watertight": true,
+     "wall_s": 2.8,
+     "result": "ok",
+     "xatlas_ms": 1703.4
+    },
+    {
+     "target": 40000,
+     "tris": 40000,
+     "watertight": true,
+     "wall_s": 6.5,
+     "result": "ok",
+     "xatlas_ms": 5383.1
+    },
+    {
+     "target": 60000,
+     "tris": 60000,
+     "watertight": false,
+     "wall_s": 10.1,
+     "result": "ok",
+     "xatlas_ms": 9001.8
+    },
+    {
+     "target": 81920,
+     "tris": 81920,
+     "watertight": false,
+     "wall_s": 15.6,
+     "result": "ok",
+     "xatlas_ms": 14419.7
+    },
+    {
+     "target": 100000,
+     "tris": 100000,
+     "watertight": false,
+     "wall_s": 26.0,
+     "result": "ok",
+     "xatlas_ms": 24834.5
+    },
+    {
+     "target": 140000,
+     "tris": 140000,
+     "watertight": false,
+     "wall_s": 49.3,
+     "result": "ok",
+     "xatlas_ms": 47986.0
+    }
+   ]
+  },
+  "torus_knot": {
+   "repaired_tris": 249004,
+   "largest_ok_tris": 140000,
+   "smallest_crash_tris": null,
+   "trials": [
+    {
+     "target": 20000,
+     "tris": 20000,
+     "watertight": true,
+     "wall_s": 2.4,
+     "result": "ok",
+     "xatlas_ms": 1474.9
+    },
+    {
+     "target": 40000,
+     "tris": 40000,
+     "watertight": false,
+     "wall_s": 4.5,
+     "result": "ok",
+     "xatlas_ms": 3608.3
+    },
+    {
+     "target": 60000,
+     "tris": 60000,
+     "watertight": true,
+     "wall_s": 8.7,
+     "result": "ok",
+     "xatlas_ms": 7677.8
+    },
+    {
+     "target": 81920,
+     "tris": 81920,
+     "watertight": true,
+     "wall_s": 16.0,
+     "result": "ok",
+     "xatlas_ms": 14985.9
+    },
+    {
+     "target": 100000,
+     "tris": 100000,
+     "watertight": true,
+     "wall_s": 21.3,
+     "result": "ok",
+     "xatlas_ms": 20199.0
+    },
+    {
+     "target": 140000,
+     "tris": 140000,
+     "watertight": true,
+     "wall_s": 31.6,
+     "result": "ok",
+     "xatlas_ms": 30198.3
+    }
+   ]
+  },
+  "hard_surface": {
+   "repaired_tris": 126674,
+   "largest_ok_tris": 126674,
+   "smallest_crash_tris": null,
+   "trials": [
+    {
+     "target": 20000,
+     "tris": 90992,
+     "watertight": true,
+     "wall_s": 10.0,
+     "result": "ok",
+     "xatlas_ms": 5879.6
+    },
+    {
+     "target": 40000,
+     "tris": 90992,
+     "watertight": true,
+     "wall_s": 10.9,
+     "result": "ok",
+     "xatlas_ms": 6765.2
+    },
+    {
+     "target": 60000,
+     "tris": 90992,
+     "watertight": true,
+     "wall_s": 11.3,
+     "result": "ok",
+     "xatlas_ms": 6663.3
+    },
+    {
+     "target": 81920,
+     "tris": 90992,
+     "watertight": true,
+     "wall_s": 11.8,
+     "result": "ok",
+     "xatlas_ms": 7086.7
+    },
+    {
+     "target": 100000,
+     "tris": 100000,
+     "watertight": true,
+     "wall_s": 8.6,
+     "result": "ok",
+     "xatlas_ms": 7210.4
+    },
+    {
+     "target": 140000,
+     "tris": 126674,
+     "watertight": true,
+     "wall_s": 9.7,
+     "result": "ok",
+     "xatlas_ms": 8571.4
+    }
+   ]
+  }
+ },
+ "all_unwrapped_up_to_tris": 126674,
+ "any_crash": false,
+ "when": "2026-12-14T22:10:53",
+ "control_icosphere": [
+  {
+   "input": "icosphere(4)",
+   "target": 5120,
+   "tris": 5120,
+   "watertight": true,
+   "wall_s": 0.9,
+   "result": "ok",
+   "xatlas_ms": 273.9
+  },
+  {
+   "input": "icosphere(5)",
+   "target": 20480,
+   "tris": 20480,
+   "watertight": true,
+   "wall_s": 3.3,
+   "result": "ok",
+   "xatlas_ms": 2661.3
+  },
+  {
+   "input": "icosphere(6)",
+   "target": 81920,
+   "tris": 81920,
+   "watertight": true,
+   "wall_s": 1.0,
+   "result": "crash",
+   "exit_code": 3221225477,
+   "stderr_tail": ""
+  },
+  {
+   "input": "icosphere(6) decimated",
+   "target": 20480,
+   "tris": 20480,
+   "watertight": true,
+   "wall_s": 2.9,
+   "result": "ok",
+   "xatlas_ms": 2081.3
+  },
+  {
+   "input": "icosphere(6) decimated",
+   "target": 40000,
+   "tris": 40000,
+   "watertight": true,
+   "wall_s": 5.6,
+   "result": "ok",
+   "xatlas_ms": 4778.5
+  },
+  {
+   "input": "icosphere(6) decimated",
+   "target": 60000,
+   "tris": 60000,
+   "watertight": true,
+   "wall_s": 5.3,
+   "result": "ok",
+   "xatlas_ms": 4527.2
+  }
+ ],
+ "pipeline_outputs": {
+  "statue": {
+   "target": 20000,
+   "tris": 20000,
+   "watertight": true,
+   "wall_s": 2.3,
+   "result": "ok",
+   "xatlas_ms": 1637.2
+  },
+  "torus_knot": {
+   "target": 20000,
+   "tris": 20000,
+   "watertight": true,
+   "wall_s": 2.2,
+   "result": "ok",
+   "xatlas_ms": 1526.9
+  },
+  "hard_surface": {
+   "target": 2206,
+   "tris": 2206,
+   "watertight": true,
+   "wall_s": 0.7,
+   "result": "ok",
+   "xatlas_ms": 45.2
+  }
+ }
+}

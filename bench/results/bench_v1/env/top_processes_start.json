@@ -1,0 +1,186 @@
+{
+ "by_cpu": [
+  {
+   "pid": 0,
+   "name": "System Idle Process",
+   "cpu_pct": 1508.6,
+   "rss_mb": 0.0
+  },
+  {
+   "pid": 45896,
+   "name": "python.exe",
+   "cpu_pct": 43.5,
+   "rss_mb": 91.9
+  },
+  {
+   "pid": 4,
+   "name": "System",
+   "cpu_pct": 27.8,
+   "rss_mb": 15.4
+  },
+  {
+   "pid": 27356,
+   "name": "Taskmgr.exe",
+   "cpu_pct": 6.1,
+   "rss_mb": 121.9
+  },
+  {
+   "pid": 5712,
+   "name": "svchost.exe",
+   "cpu_pct": 2.6,
+   "rss_mb": 66.0
+  },
+  {
+   "pid": 16100,
+   "name": "AcPowerNotification.exe",
+   "cpu_pct": 2.6,
+   "rss_mb": 11.3
+  },
+  {
+   "pid": 1736,
+   "name": "svchost.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 44.0
+  },
+  {
+   "pid": 1828,
+   "name": "WUDFHost.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 19.3
+  },
+  {
+   "pid": 3952,
+   "name": "ArmouryCrate.UserSessionHelper.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 63.4
+  },
+  {
+   "pid": 4620,
+   "name": "svchost.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 24.7
+  },
+  {
+   "pid": 5132,
+   "name": "svchost.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 29.5
+  },
+  {
+   "pid": 6304,
+   "name": "MsMpEng.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 531.6
+  },
+  {
+   "pid": 15040,
+   "name": "svchost.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 19.0
+  },
+  {
+   "pid": 19408,
+   "name": "ChatGPT.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 224.9
+  },
+  {
+   "pid": 32024,
+   "name": "PhoneExperienceHost.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 63.9
+  }
+ ],
+ "by_rss": [
+  {
+   "pid": 4300,
+   "name": "MemCompression",
+   "cpu_pct": 0.0,
+   "rss_mb": 1696.1
+  },
+  {
+   "pid": 6304,
+   "name": "MsMpEng.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 531.6
+  },
+  {
+   "pid": 30696,
+   "name": "T3 Code (Nightly).exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 330.1
+  },
+  {
+   "pid": 7208,
+   "name": "ChatGPT.exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 278.0
+  },
+  {
+   "pid": 3484,
+   "name": "msedge.exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 276.5
+  },
+  {
+   "pid": 45400,
+   "name": "agy.exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 249.6
+  },
+  {
+   "pid": 19408,
+   "name": "ChatGPT.exe",
+   "cpu_pct": 0.9,
+   "rss_mb": 224.9
+  },
+  {
+   "pid": 13788,
+   "name": "T3 Code (Nightly).exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 196.4
+  },
+  {
+   "pid": 15796,
+   "name": "explorer.exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 153.2
+  },
+  {
+   "pid": 24216,
+   "name": "ChatGPT.exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 150.3
+  },
+  {
+   "pid": 30748,
+   "name": "T3 Code (Nightly).exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 146.9
+  },
+  {
+   "pid": 30940,
+   "name": "AI Usage Overlay v3.exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 136.1
+  },
+  {
+   "pid": 46952,
+   "name": "T3 Code (Nightly).exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 123.1
+  },
+  {
+   "pid": 27356,
+   "name": "Taskmgr.exe",
+   "cpu_pct": 6.1,
+   "rss_mb": 121.9
+  },
+  {
+   "pid": 15372,
+   "name": "AI Usage Overlay v3.exe",
+   "cpu_pct": 0.0,
+   "rss_mb": 110.6
+  }
+ ]
+}

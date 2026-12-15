@@ -1,0 +1,127 @@
+{
+  "python": "3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "venv": "<REPO>\\.venv",
+  "blender": {
+    "exe": "<LOCALAPPDATA>\\plumb\\blender\\blender-5.2.5-windows-x64\\blender.exe",
+    "exists": true,
+    "pin": {
+      "zip": "blender-5.2.5-windows-x64.zip",
+      "sha256": "1fad54a676c3bb08fdcb5a2ae1eaaf02f8c492af02bd5ca292bcdbb28b6bb29a",
+      "exe": "<LOCALAPPDATA>\\plumb\\blender\\blender-5.2.5-windows-x64\\blender.exe",
+      "version": "5.2.5"
+    },
+    "banner": "Blender 5.2.5 LTS",
+    "lts": {
+      "banner_says_lts": true,
+      "source": "https://developer.blender.org/docs/release_notes/5.2/",
+      "release_notes_title_says_lts": true
+    }
+  },
+  "wheels": {
+    "numpy": {
+      "version": "2.4.6",
+      "ok": true,
+      "value": 3.0
+    },
+    "scipy": {
+      "version": "1.17.1",
+      "ok": true,
+      "value": 0.07980787829614887
+    },
+    "trimesh": {
+      "version": "5.2.5",
+      "ok": true,
+      "value": {
+        "volume": 1.0,
+        "watertight": true
+      }
+    },
+    "embreex": {
+      "version": "4.4.0.post1",
+      "ok": true,
+      "value": {
+        "has_embree": true,
+        "engine": "trimesh.ray.ray_pyembree",
+        "face_hit": 4
+      }
+    },
+    "manifold3d": {
+      "version": "4.0.0",
+      "ok": true,
+      "value": 1.0
+    },
+    "fast-simplification": {
+      "version": "0.2.0",
+      "ok": true,
+      "value": {
+        "faces_in": 5120,
+        "faces_out": 510
+      }
+    },
+    "xatlas": {
+      "version": "0.0.11",
+      "ok": true,
+      "value": {
+        "uv_verts": 234
+      }
+    },
+    "rtree": {
+      "version": "1.4.1",
+      "ok": true,
+      "value": [
+        1
+      ]
+    },
+    "psutil": {
+      "version": "7.2.2",
+      "ok": true,
+      "value": 93.4
+    },
+    "nvidia-ml-py": {
+      "version": "13.620.70",
+      "ok": true,
+      "value": {
+        "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "total_mb": 4096,
+        "used_mb": 698,
+        "driver": "592.00"
+      }
+    },
+    "pillow": {
+      "version": "13.0.0",
+      "ok": true,
+      "value": 75
+    },
+    "matplotlib": {
+      "version": "3.11.2",
+      "ok": true,
+      "value": {
+        "png_bytes": 12030,
+        "dejavu": "<REPO>\\.venv\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans.ttf",
+        "dejavu_exists": true
+      }
+    },
+    "imageio-ffmpeg": {
+      "version": "0.8.2",
+      "ok": true,
+      "value": {
+        "exe": "<REPO>\\.venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+        "ffmpeg": "9.0.2-essentials_build-www.gyan.dev",
+        "frames": 10,
+        "secs": 1.0
+      }
+    },
+    "mcp": {
+      "version": "1.30.0",
+      "ok": true,
+      "value": "FastMCP ok"
+    },
+    "pytest": {
+      "version": "9.2.0",
+      "ok": true,
+      "value": "9.2.0"
+    }
+  },
+  "ok": true
+}
