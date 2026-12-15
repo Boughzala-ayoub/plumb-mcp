@@ -24,7 +24,7 @@ from .native_client import NativeClient
 from .revstore import RevStore, fingerprint
 from .worker_client import WorkerClient
 
-SERVER_VERSION = "0.0.1"
+SERVER_VERSION = "0.1.1"
 QUERY_SECTIONS = ("objects", "object", "datablocks", "missing_files", "libraries", "path", "materials",
                   "cameras_lights")
 TIER1 = ("ground_contact", "interpenetration", "clearance", "manifold", "normals", "degenerate", "loose_parts",
@@ -103,6 +103,16 @@ def _counts(findings):
     for f in findings:
         out[f["severity"]] = out.get(f["severity"], 0) + 1
     return out
+
+
+def _finding_id(rev, f):
+    """Stable finding id derived from identity (check, objects, fix, where, message), not list index,
+    so filtered vs full verify runs never assign the same id to a different object or fix."""
+    key = {"check": f["check"], "objects": f["objects"], "fix": f.get("fix"),
+           "where": f.get("where"), "message": f["message"]}
+    h = hashlib.blake2b(json.dumps(key, sort_keys=True, separators=(",", ":")).encode("utf-8"),
+                        digest_size=5).hexdigest()
+    return f"{rev}:F{h}"
 
 
 def _merge_steps(steps):
@@ -301,7 +311,10 @@ class Engine:
 
     @_tool("worker")
     def scene_edit(self, ops, verify=0):
-        """Atomic batch: one revision for the whole batch, or none of it (HEAD is reloaded on failure)."""
+        """Atomic batch: one revision for the whole batch, or none of it (HEAD is reloaded on failure).
+        verify=1 runs Tier 1 checks on the committed revision and returns findings."""
+        if isinstance(verify, bool) or verify not in (0, 1):
+            raise PlumbError("INVALID_ARGS", f"verify must be 0 or 1, got {verify!r}")
         store = self._need_scene()
         head = store.head_rev()
         if store.branch() is None:
@@ -323,7 +336,20 @@ class Engine:
         warnings = list(r["warnings"])
         if not d:
             warnings.append("no manifest-visible change")
-        return {"result": {"results": r["results"], "timing": r["timing"]}, "diff": d, "warnings": warnings}
+        res = {"results": r["results"], "timing": r["timing"]}
+        findings = []
+        if verify == 1:
+            try:
+                findings, vinfo = self._verify_at(self._verify_params(1, ["all"], None, 0.0, None, None, None))
+                res["verify"] = {"tier": 1, "verified_rev": rev, "counts": _counts(findings), **vinfo}
+            except Exception as e:
+                res["verify"] = {
+                    "tier": 1,
+                    "error": e.to_dict() if isinstance(e, PlumbError)
+                    else {"code": "EXEC_ERROR", "message": f"{type(e).__name__}: {e}"},
+                }
+                warnings.append(f"edit committed as {rev}, but verify failed; re-run verify, do not repeat the edit")
+        return {"result": res, "diff": d, "findings": findings, "warnings": warnings}
 
     # ------------------------------------------------------------------ bare exec (Phase 1)
 
@@ -527,7 +553,7 @@ class Engine:
                 "tolerances": {**TOLERANCES, **tol}, "symmetry": dict(symmetry or {})}
 
     def _verify_at(self, p):
-        """Findings for HEAD, numbered '<rev>:F<n>' in a stable order (same scene, same params, same ids)."""
+        """Findings for HEAD, identified as '<rev>:F<10hex>' from finding identity (stable across filters)."""
         rev = self.store.head_rev()
         m = self.store.manifest(rev)
         found = tier0.run(m, p["want"], p["budgets"], p["ground_z"], p["tolerances"], p["tier"])
@@ -547,14 +573,18 @@ class Engine:
         if p["objects"]:
             found = [f for f in found if set(f["objects"]) & set(p["objects"])]
         found.sort(key=lambda f: (CHECK_ORDER.index(f["check"]), f["objects"], f["message"]))
-        for i, f in enumerate(found, 1):
-            f["id"] = f"{rev}:F{i}"
+        seen = {}
+        for f in found:
+            base = _finding_id(rev, f)
+            n = seen.get(base, 0) + 1
+            seen[base] = n
+            f["id"] = base if n == 1 else f"{base}-{n}"
         self.last_verify = (rev, found)
         return found, info
 
     @_tool("server")
     def verify(self, tier=1, checks=("all",), objects=None, ground_z=0.0, budgets=None, tolerances=None,
-               symmetry=None, autofix=False, autofix_ids=None):
+               symmetry=None, autofix=False, autofix_ids=None, allow_lossy=False):
         """Numeric findings with fix ops. autofix applies every safe fix plus the review fixes named in
         autofix_ids (ids from HEAD's verify) as one revision, then verifies again."""
         store = self._need_scene()
@@ -566,14 +596,27 @@ class Engine:
             if autofix_ids:
                 raise PlumbError("INVALID_ARGS", "autofix_ids needs autofix=true")
             return {"result": {**res, "findings": before}, "findings": before, "_ran_on": ran_on}
-        applied, d, auto = self._autofix(before, list(autofix_ids or []))
-        after, info2 = self._verify_at(p) if applied else (before, info)
-        res.update(before=before, after=after, applied=applied, autofix=auto, counts_after=_counts(after),
-                   geometry_after=info2["geometry"], native_ms_after=info2["native_ms"])
-        return {"result": res, "findings": after, "diff": d, "_ran_on": ran_on,
-                "warnings": auto.get("warnings", [])}
+        applied, d, auto = self._autofix(before, list(autofix_ids or []), allow_lossy=bool(allow_lossy))
+        warnings = list(auto.get("warnings", []))
+        if applied:
+            try:
+                after, info2 = self._verify_at(p)
+                res.update(before=before, after=after, applied=applied, autofix=auto, counts_after=_counts(after),
+                           geometry_after=info2["geometry"], native_ms_after=info2["native_ms"])
+            except Exception as e:
+                after = []
+                res.update(before=before, after=None, applied=applied, autofix=auto, counts_after=None,
+                           verify_after_error=e.to_dict() if isinstance(e, PlumbError)
+                           else {"code": "EXEC_ERROR", "message": f"{type(e).__name__}: {e}"})
+                warnings.append(f"autofix committed as {auto['rev']}, but re-verify failed; "
+                                "re-run verify, do not repeat autofix")
+        else:
+            after = before
+            res.update(before=before, after=after, applied=applied, autofix=auto, counts_after=_counts(after),
+                       geometry_after=info["geometry"], native_ms_after=info["native_ms"])
+        return {"result": res, "findings": after, "diff": d, "_ran_on": ran_on, "warnings": warnings}
 
-    def _autofix(self, findings, ids):
+    def _autofix(self, findings, ids, allow_lossy=False):
         store = self.store
         head = store.head_rev()
         by_id = {f["id"]: f for f in findings}
@@ -583,7 +626,9 @@ class Engine:
                                  hint="re-run verify and pass ids from its result; a fix measured on another "
                                       "revision can be wrong on this one")
             if i not in by_id:
-                raise M.not_found("finding", i, by_id)
+                raise PlumbError("NOT_FOUND", f"finding {i!r} not found at HEAD {head}",
+                                 hint="re-run verify with the same checks, budgets, tolerances, and objects to get "
+                                      "current finding ids")
             if by_id[i]["fix"] is None:
                 raise PlumbError("INVALID_ARGS", f"{i} ({by_id[i]['check']}) has no fix",
                                  hint="detect-only checks name the options in their message")
@@ -600,15 +645,17 @@ class Engine:
                 ops += fx["args"]["ops"]
             else:
                 a = fx["args"]
-                e = mesh.setdefault(a["source"]["object"], {"steps": set(), "target": None})
+                e = mesh.setdefault(a["source"]["object"], {"steps": set(), "target": None, "fids": []})
                 e["steps"] |= set(a["steps"])
+                e["fids"].append(f["id"])
                 if a.get("target_tris"):
                     e["target"] = min(e["target"] or a["target_tris"], a["target_tris"])
         objs = store.manifest(head)["objects"]
         imports, reports = [], {}
         for name, e in sorted(mesh.items()):
             out, rep = self._process_object(name, _merge_steps(e["steps"]), e["target"] or 20000)
-            imports.append({"object": name, "path": out, "bake_modifiers": bool(objs[name].get("modifiers"))})
+            imports.append({"object": name, "path": out, "bake_modifiers": bool(objs[name].get("modifiers")),
+                            "allow_lossy": bool(allow_lossy), "from_autofix": True, "finding_ids": e["fids"]})
             reports[name] = rep
         try:
             r = self.client.call("edit", {"ops": ops, "imports": imports})
@@ -690,7 +737,8 @@ class Engine:
         return out, {"steps": report, "fallbacks": fallbacks}
 
     @_tool("native")
-    def mesh_process(self, source, steps=None, target_tris=20000, export=None, add_to_scene=None, write_back=None):
+    def mesh_process(self, source, steps=None, target_tris=20000, export=None, add_to_scene=None, write_back=None,
+                     allow_lossy=False):
         """Repair, decimate, UV and export natively. source: a mesh file (glb, gltf, ply, obj, stl) that never
         starts Blender unless add_to_scene or a fallback needs it, or {"object": name}, whose evaluated mesh is
         processed and written back over its mesh data as one revision (unless export is given)."""
@@ -733,7 +781,8 @@ class Engine:
                                  hint="rev_checkout with new_branch first")
             if back:
                 it = {"object": name, "path": out,
-                      "bake_modifiers": bool(store.manifest(head)["objects"][name].get("modifiers"))}
+                      "bake_modifiers": bool(store.manifest(head)["objects"][name].get("modifiers")),
+                      "allow_lossy": bool(allow_lossy)}
             else:
                 a = add_to_scene if isinstance(add_to_scene, dict) else {}
                 it = {"path": out, "new": {"name": a.get("name") or Path(src).stem, "location": a.get("location"),

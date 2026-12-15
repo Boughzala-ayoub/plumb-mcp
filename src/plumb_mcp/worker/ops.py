@@ -867,20 +867,44 @@ def import_geometry(it, warnings):
     V, F, UV = introspect.load_npz(it["path"])
     if it.get("object"):
         ob = _meshes(_objs({"names": [it["object"]]}), "mesh_process")[0]
+        has_uv_out = bool(UV is not None and len(UV) == len(F) and len(F))
+        fd = introspect.capture_face_data(ob, has_uv_out=has_uv_out, check_eval=bool(it.get("bake_modifiers")))
+        refuse, warn_attrs = fd["refuse"], fd["warn"]
+        if refuse and not it.get("allow_lossy", False):
+            if it.get("from_autofix"):
+                fids = ", ".join(it.get("finding_ids") or [])
+                hint = (f"pass allow_lossy=True to overwrite anyway, or omit finding id(s) [{fids}] from "
+                        "autofix_ids so other fixes can run")
+            else:
+                hint = ("pass allow_lossy=True to overwrite anyway, or use export={path} / write_back=False to keep "
+                        "the scene object untouched")
+            raise PlumbError(
+                "INVALID_ARGS",
+                f"refusing lossy mesh write-back on '{ob.name}': would drop {', '.join(refuse)}",
+                mutated=False,
+                lossy_data=refuse,
+                hint=hint,
+            )
         copied = _make_single_user(ob, _choice(it.get("single_user", "make"), "single_user", ("make", "error")))
         if ob.data.shape_keys:
             ob.shape_key_clear()
-            warnings.append(f"'{ob.name}': shape keys were dropped (the new geometry has a different vertex count)")
-        flat = not any(p.use_smooth for p in ob.data.polygons)
-        introspect.fill_mesh(ob.data, V, F, UV)
-        if flat:
-            ob.data.shade_flat()
+        if refuse:
+            warnings.append(f"'{ob.name}': dropped {', '.join(refuse)} (allow_lossy=True)")
+        if warn_attrs:
+            extra = "; re-run scene_edit shade(mode='auto') to restore hard edges" if (
+                "sharp_edge" in warn_attrs or "custom_normal" in warn_attrs) else ""
+            warnings.append(f"'{ob.name}': write-back dropped {', '.join(warn_attrs)}{extra}")
+        introspect.fill_mesh(ob.data, V, F, UV, uv_name=fd["uv_name"])
+        transferred_mats = introspect.apply_face_data(ob, V, F, fd)
+        if transferred_mats > 1:
+            warnings.append(f"'{ob.name}': transferred {transferred_mats} per-face materials via nearest-surface mapping")
         baked = [m.name for m in ob.modifiers] if it.get("bake_modifiers") else []
         for n in baked:  # the geometry was the evaluated stack; keeping the modifiers would apply them twice
             ob.modifiers.remove(ob.modifiers[n])
         if baked:
             warnings.append(f"'{ob.name}': modifiers {baked} are baked into the new mesh and were removed")
-        return {"object": ob.name, "verts": len(V), "tris": len(F), "made_single_user": copied, "baked": baked}
+        return {"object": ob.name, "verts": len(V), "tris": len(F), "made_single_user": copied, "baked": baked,
+                "transferred_materials": transferred_mats}
     new = it.get("new") or {}
     name = new.get("name") or "Mesh"
     if name in bpy.data.objects:

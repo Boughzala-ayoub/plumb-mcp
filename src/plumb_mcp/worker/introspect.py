@@ -404,8 +404,232 @@ def export_geometry(items):
     return {"objects": out, "ms": round((time.perf_counter() - t0) * 1000, 2)}
 
 
-def fill_mesh(me, V, F, UV):
-    """Replace me's geometry with triangles; materials stay, other attributes are dropped."""
+_BUILTIN_ATTRS = frozenset({"position", "material_index", "sharp_face"})
+_WARN_BOOL_ATTRS = frozenset({"sharp_edge", "uv_seam"})
+_WARN_ALWAYS_ATTRS = frozenset({"custom_normal"})
+
+
+def _inspect_mesh_attrs(me, active_uv, extra_uvs):
+    """Classify attributes on a mesh datablock into (refuse_custom, warn_shading)."""
+    skip = _BUILTIN_ATTRS | ({active_uv} if active_uv else set()) | set(extra_uvs)
+    refuse, warn = [], []
+    for a in me.attributes:
+        if getattr(a, "is_internal", False) or a.name.startswith(".") or a.name in skip:
+            continue
+        if a.name in _WARN_ALWAYS_ATTRS:
+            warn.append(a.name)
+        elif a.name in _WARN_BOOL_ATTRS:
+            n = len(a.data)
+            if n:
+                buf = np.empty(n, dtype=bool)
+                a.data.foreach_get("value", buf)
+                if bool(buf.any()):
+                    warn.append(a.name)
+        else:
+            refuse.append(a.name)
+    return refuse, warn
+
+
+def lossy_mesh_data(ob, has_uv_out=True, eval_me=None):
+    """Return (refuse, warn) describing mesh data that fill_mesh cannot preserve across write-back.
+    - refuse: shape keys, vertex groups, color/custom attributes, extra or dropped UV layers (requires allow_lossy=True).
+    - warn: custom_normal, active sharp_edge, active uv_seam (proceeds with a warning)."""
+    me = ob.data
+    refuse, warn = [], []
+    if me.shape_keys and len(me.shape_keys.key_blocks):
+        refuse.append(f"shape_keys({len(me.shape_keys.key_blocks)})")
+    if len(ob.vertex_groups):
+        refuse.append(f"vertex_groups({len(ob.vertex_groups)})")
+
+    active_uv = me.uv_layers.active.name if me.uv_layers.active else None
+    extra_uvs = [u.name for u in me.uv_layers if u.name != active_uv]
+    if eval_me is not None:
+        ev_active = eval_me.uv_layers.active.name if eval_me.uv_layers.active else None
+        if active_uv is None and ev_active is not None:
+            active_uv = ev_active
+        for u in eval_me.uv_layers:
+            if u.name != active_uv and u.name not in extra_uvs:
+                extra_uvs.append(u.name)
+    if extra_uvs:
+        refuse.append(f"extra_uv_layers({', '.join(extra_uvs)})")
+    if active_uv and not has_uv_out:
+        refuse.append(f"uv_layer({active_uv})")
+
+    custom, w_attrs = _inspect_mesh_attrs(me, active_uv, extra_uvs)
+    if eval_me is not None:
+        ev_custom, ev_warn = _inspect_mesh_attrs(eval_me, active_uv, extra_uvs)
+        for n in ev_custom:
+            if n not in custom:
+                custom.append(n)
+        for n in ev_warn:
+            if n not in w_attrs:
+                w_attrs.append(n)
+    if custom:
+        refuse.append(f"attributes({', '.join(custom)})")
+    if w_attrs:
+        warn.extend(w_attrs)
+    return refuse, warn
+
+
+def capture_face_data(ob, has_uv_out=True, check_eval=False):
+    """Snapshot evaluated triangles, materials, per-face material_index/smooth flags, UV name, and lossy info."""
+    uv_name = ob.data.uv_layers.active.name if ob.data.uv_layers.active else "UVMap"
+    dg = bpy.context.evaluated_depsgraph_get()
+    me, cleanup = _eval_mesh(ob, dg)
+    if me is None:
+        refuse, warn = lossy_mesh_data(ob, has_uv_out=has_uv_out, eval_me=None)
+        return {"uv_name": uv_name, "V": None, "F": None, "mat": None, "smooth": None,
+                "eval_materials": [m.name if m is not None else None for m in ob.data.materials],
+                "refuse": refuse, "warn": warn}
+    try:
+        if ob.data.uv_layers.active is None and me.uv_layers.active is not None:
+            uv_name = me.uv_layers.active.name
+        refuse, warn = lossy_mesh_data(ob, has_uv_out=has_uv_out, eval_me=me if check_eval else None)
+        # Store material names (not evaluated CoW ID pointers that dangle after cleanup)
+        eval_materials = [m.name if m is not None else None for m in me.materials]
+        if not len(me.polygons):
+            return {"uv_name": uv_name, "V": None, "F": None, "mat": None, "smooth": None,
+                    "eval_materials": eval_materials, "refuse": refuse, "warn": warn}
+        me.calc_loop_triangles()
+        lt = me.loop_triangles
+        n_tri = len(lt)
+        co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+        me.vertices.foreach_get("co", co)
+        tv = np.empty(n_tri * 3, dtype=np.int32)
+        lt.foreach_get("vertices", tv)
+        pidx = np.empty(n_tri, dtype=np.int32)
+        lt.foreach_get("polygon_index", pidx)
+        pmat = np.empty(len(me.polygons), dtype=np.int32)
+        me.polygons.foreach_get("material_index", pmat)
+        psmooth = np.empty(len(me.polygons), dtype=bool)
+        me.polygons.foreach_get("use_smooth", psmooth)
+        return {
+            "uv_name": uv_name,
+            "V": co.reshape(-1, 3),
+            "F": tv.reshape(-1, 3),
+            "mat": pmat[pidx],
+            "smooth": psmooth[pidx],
+            "eval_materials": eval_materials,
+            "refuse": refuse,
+            "warn": warn,
+        }
+    finally:
+        if cleanup:
+            cleanup()
+
+
+def _sync_materials(ob, fd):
+    """Ensure modifier-supplied materials exist on ob.data.materials and remap source material indices."""
+    me = ob.data
+    src_mat = fd["mat"]
+    eval_names = fd.get("eval_materials") or []
+    if not eval_names:
+        return src_mat
+    remap = np.arange(len(eval_names), dtype=np.int32)
+    for i, mname in enumerate(eval_names):
+        # Preserve OBJECT-linked material slot at index i when already present on ob
+        if i < len(ob.material_slots) and ob.material_slots[i].link == "OBJECT":
+            remap[i] = i
+            continue
+        if i < len(me.materials) and ((me.materials[i].name if me.materials[i] is not None else None) == mname):
+            remap[i] = i
+            continue
+        found = None
+        for j, existing in enumerate(me.materials):
+            if j < len(ob.material_slots) and ob.material_slots[j].link == "OBJECT":
+                continue
+            if (existing.name if existing is not None else None) == mname:
+                found = j
+                break
+        if found is not None:
+            remap[i] = found
+        else:
+            mat = bpy.data.materials.get(mname) if mname is not None else None
+            me.materials.append(mat)
+            remap[i] = len(me.materials) - 1
+    clipped = np.clip(src_mat, 0, len(remap) - 1)
+    return remap[clipped]
+
+
+def apply_face_data(ob, V, F, fd):
+    """Restore per-face material_index and smooth shading onto rebuilt triangles.
+    Returns count of distinct material slots actually assigned on the rebuilt mesh (when > 1, else 0)."""
+    me = ob.data
+    n = len(me.polygons)
+    if not n or fd.get("mat") is None or not len(fd["mat"]):
+        return 0
+    src_mat = _sync_materials(ob, fd)
+    src_smooth = fd["smooth"]
+    uniq_mat = np.unique(src_mat)
+    uniq_smooth = np.unique(src_smooth)
+    n_slots = len(me.materials)
+
+    if len(uniq_mat) == 1 and len(uniq_smooth) == 1:
+        m0 = int(uniq_mat[0])
+        if 0 <= m0 < n_slots and m0 != 0:
+            me.polygons.foreach_set("material_index", np.full(n, m0, dtype=np.int32))
+        if bool(uniq_smooth[0]):
+            me.shade_smooth()
+        else:
+            me.shade_flat()
+        me.update()
+        return 0
+
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromPolygons(fd["V"].tolist(), fd["F"].tolist())
+    V = np.ascontiguousarray(V, dtype=np.float32).reshape(-1, 3)
+    F = np.ascontiguousarray(F, dtype=np.int32).reshape(-1, 3)
+    if len(F) != n:
+        return 0
+    centers = (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3.0
+    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    fn_len = np.linalg.norm(fn, axis=1, keepdims=True)
+    fn = np.divide(fn, np.maximum(fn_len, 1e-12))
+
+    new_mat = np.zeros(n, dtype=np.int32)
+    new_smooth = np.zeros(n, dtype=bool)
+    centers_l = centers.tolist()
+    fn_l = fn.tolist()
+    diag = max(float(np.linalg.norm(np.ptp(fd["V"], axis=0))), 1e-9)
+    # Detect global orientation flip (e.g. fix_normals turning an inverted mesh outward) via signed volume
+    # rather than face-normal majority vote, which breaks on hollow shells where cavity faces flip independently.
+    # (Assumes uniform source orientation across components.)
+    v0s, v1s, v2s = fd["V"][fd["F"][:, 0]].astype(np.float64), fd["V"][fd["F"][:, 1]].astype(np.float64), fd["V"][fd["F"][:, 2]].astype(np.float64)
+    src_vol = float(np.einsum("ij,ij->i", v0s, np.cross(v1s, v2s)).sum())
+    v0d, v1d, v2d = V[F[:, 0]].astype(np.float64), V[F[:, 1]].astype(np.float64), V[F[:, 2]].astype(np.float64)
+    dst_vol = float(np.einsum("ij,ij->i", v0d, np.cross(v1d, v2d)).sum())
+    vol_eps = 1e-12 * (diag ** 3)
+    sign = -1.0 if (abs(src_vol) > vol_eps and abs(dst_vol) > vol_eps and src_vol * dst_vol < 0.0) else 1.0
+
+    for i in range(n):
+        c = centers_l[i]
+        hit = bvh.find_nearest(c)
+        idx = hit[2]
+        if idx is None or not (0 <= idx < len(src_mat)):
+            continue
+        hit_n, dist = hit[1], hit[3]
+        nv = Vector(fn_l[i]) * sign
+        # Thin-shell guard: if a displaced centroid hit an opposite-facing surface, prefer nearby same-facing hit
+        if hit_n is not None and dist > 1e-6 * diag and hit_n.dot(nv) < 0.0:
+            best_d, best_idx = None, None
+            for _, rn, ridx, rdist in bvh.find_nearest_range(c, max(dist * 3.0, 0.01 * diag)):
+                if rn is not None and rn.dot(nv) > 0.0 and (best_d is None or rdist < best_d):
+                    best_d, best_idx = rdist, ridx
+            if best_idx is not None and 0 <= best_idx < len(src_mat):
+                idx = best_idx
+        m = int(src_mat[idx])
+        new_mat[i] = m if (0 <= m < n_slots) else 0
+        new_smooth[i] = bool(src_smooth[idx])
+    me.polygons.foreach_set("material_index", new_mat)
+    me.polygons.foreach_set("use_smooth", new_smooth)
+    me.update()
+    n_assigned = int(len(np.unique(new_mat)))
+    return n_assigned if n_assigned > 1 else 0
+
+
+def fill_mesh(me, V, F, UV, uv_name="UVMap"):
+    """Replace me's geometry with triangles; material slots stay, caller restores per-face material_index/shading."""
     V = np.ascontiguousarray(V, dtype=np.float32).reshape(-1, 3)
     F = np.ascontiguousarray(F, dtype=np.int32).reshape(-1, 3)
     if len(F) and (F.min() < 0 or F.max() >= len(V)):
@@ -419,7 +643,7 @@ def fill_mesh(me, V, F, UV):
     me.polygons.foreach_set("loop_start", np.arange(0, 3 * len(F), 3, dtype=np.int32))
     me.update(calc_edges=True)
     if UV is not None and len(UV) == len(F) and len(F):
-        layer = me.uv_layers.new(name="UVMap")
+        layer = me.uv_layers.new(name=uv_name or "UVMap")
         me.attributes[layer.name].data.foreach_set("vector", np.ascontiguousarray(UV, dtype=np.float32).ravel())
     me.update()
 

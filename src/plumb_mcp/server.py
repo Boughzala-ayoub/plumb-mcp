@@ -160,13 +160,15 @@ async def run_python(code: str, dry_run: bool = False, timeout_s: int = 30) -> C
 async def verify(tier: Literal[0, 1] = 1, checks: list[str] | None = None, objects: list[str] | None = None,
                  ground_z: float = 0.0, budgets: dict[str, int] | None = None,
                  tolerances: dict[str, float] | None = None, symmetry: dict[str, str] | None = None,
-                 autofix: bool = False, autofix_ids: list[str] | None = None) -> CallToolResult:
+                 autofix: bool = False, autofix_ids: list[str] | None = None,
+                 allow_lossy: bool = False) -> CallToolResult:
     """Numeric findings with fix ops. Tier 0: manifest checks (names, materials, missing files, transforms,
     budgets). Tier 1 adds geometry: ground_contact, interpenetration, clearance, manifold, normals, degenerate,
     loose_parts, symmetry, uv. `autofix` applies the safe fixes plus `autofix_ids` (ids from HEAD's latest verify)
-    as one revision."""
+    as one revision. Set `allow_lossy: true` to permit mesh write-backs that drop custom attributes/groups/shape keys."""
     return await _call("verify", tier=tier, checks=checks, objects=objects, ground_z=ground_z, budgets=budgets,
-                       tolerances=tolerances, symmetry=symmetry, autofix=autofix, autofix_ids=autofix_ids)
+                       tolerances=tolerances, symmetry=symmetry, autofix=autofix, autofix_ids=autofix_ids,
+                       allow_lossy=allow_lossy)
 
 
 @mcp.tool()
@@ -187,12 +189,14 @@ async def render_views(kind: Literal["contact_sheet", "final", "turntable"] = "c
 @mcp.tool()
 async def mesh_process(source: str | dict[str, str], steps: list[str] | None = None, target_tris: int = 20000,
                        export: dict[str, str] | None = None, add_to_scene: dict[str, Any] | None = None,
-                       write_back: bool | None = None) -> CallToolResult:
+                       write_back: bool | None = None, allow_lossy: bool = False) -> CallToolResult:
     """Repair, decimate, UV-unwrap and export a mesh natively. `source`: a mesh file path or {"object": name}.
     Steps (default all, in order): weld, clean, debris, fix_normals, fill_holes, manifold_check, decimate,
-    manifold_check, uv_unwrap. `export: {path}` writes a file; `add_to_scene: {name, location}` adds the result."""
+    manifold_check, uv_unwrap. `export: {path}` writes a file; `add_to_scene: {name, location}` adds the result.
+    Write-back preserves per-face materials and smooth shading; set `allow_lossy: true` to drop custom attributes,
+    vertex groups, shape keys, or UV layers."""
     return await _call("mesh_process", source=source, steps=steps, target_tris=target_tris, export=export,
-                       add_to_scene=add_to_scene, write_back=write_back)
+                       add_to_scene=add_to_scene, write_back=write_back, allow_lossy=allow_lossy)
 
 
 @mcp.tool()

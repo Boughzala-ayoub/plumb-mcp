@@ -123,7 +123,7 @@ Instead of asking a VLM to guess whether a box is floating from a noisy render, 
   "message": "Box floats 20.0 mm above ground",
   "fix": {"tool": "scene_edit", "args": {"ops": [{"op": "transform", "names": ["Box"], "translate": [0, 0, -0.02]}]}},
   "fix_safety": "safe",
-  "id": "r0002:F2"
+  "id": "r0002:F4c8a91e0b2"
 }
 
 // 3. `verify(autofix=true)` applies safe fixes as revision r0003.
