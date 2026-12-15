@@ -25,7 +25,7 @@ from .paths import default_scratch_dir
 from .revstore import RevStore, fingerprint
 from .worker_client import WorkerClient
 
-SERVER_VERSION = "0.1.1"
+SERVER_VERSION = "0.2.0"
 QUERY_SECTIONS = ("objects", "object", "datablocks", "missing_files", "libraries", "path", "materials",
                   "cameras_lights")
 TIER1 = ("ground_contact", "interpenetration", "clearance", "manifold", "normals", "degenerate", "loose_parts",

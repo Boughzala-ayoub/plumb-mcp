@@ -52,7 +52,8 @@ class WorkerClient:
         self.blender = find_blender(blender)
         self.user_resources = Path(user_resources or os.environ.get("PLUMB_USER_RESOURCES")
                                    or default_user_resources())
-        self.mem_mb = int(mem_mb or os.environ.get("PLUMB_WORKER_MEM_MB", 3072))
+        # 2048px CPU Cycles + OIDN 2.5.0 peaks at ~4.5 GB commit on Windows (3072 MB OOMs OIDN; 4096 MB crashes it)
+        self.mem_mb = int(mem_mb or os.environ.get("PLUMB_WORKER_MEM_MB", 6144))
         self.idle_s = float(idle_s if idle_s is not None else os.environ.get("PLUMB_IDLE_S", 900))
         self.call_timeout_s = call_timeout_s
         self.ready_timeout_s = ready_timeout_s

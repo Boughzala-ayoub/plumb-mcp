@@ -156,23 +156,35 @@ def _is_oom(msg):
 
 
 def _render_one(scene, path, device, sim_oom):
-    """-> device actually used. One retry on CPU after a GPU out-of-memory error."""
+    """-> (device, warning). Retries once on CPU after GPU OOM, and once without denoising after CPU OOM."""
     on_gpu = device == BACKEND.lower()
     scene.cycles.device = "GPU" if on_gpu else "CPU"
     scene.render.filepath = path
-    try:
-        if sim_oom and on_gpu:
-            raise RuntimeError("Error: CUDA error: Out of memory in cuMemAlloc (simulated)")
-        bpy.ops.render.render(write_still=True)
-    except RuntimeError as e:
-        if not on_gpu or not _is_oom(str(e)):
-            raise PlumbError("EXEC_ERROR", f"Cycles render failed: {e}", mutated=True)
-        scene.cycles.device = "CPU"
-        bpy.ops.render.render(write_still=True)
-        return "cpu_fallback", f"VRAM_LOW: GPU out of memory ({e}); retried once on CPU"
+    notes = []
+
+    def _go():
+        try:
+            bpy.ops.render.render(write_still=True)
+        except RuntimeError as e:
+            return e
+        return None
+
+    err = RuntimeError("Error: CUDA error: Out of memory in cuMemAlloc (simulated)") if (sim_oom and on_gpu) else _go()
+    if err is not None:
+        if on_gpu and _is_oom(str(err)):
+            scene.cycles.device = "CPU"
+            device = "cpu_fallback"
+            notes.append(f"VRAM_LOW: GPU out of memory ({err}); retried once on CPU")
+            err = _go()
+        if err is not None and scene.cycles.use_denoising and _is_oom(str(err)):
+            scene.cycles.use_denoising = False
+            notes.append(f"MEM_LOW: CPU denoiser out of memory ({err}); retried once without denoising")
+            err = _go()
+        if err is not None:
+            raise PlumbError("EXEC_ERROR", f"Cycles render failed: {err}", mutated=True)
     if not os.path.exists(path):
         raise PlumbError("EXEC_ERROR", f"Cycles wrote no image to {path}", mutated=True)
-    return device, None
+    return device, "; ".join(notes) or None
 
 
 def _pixels(path):

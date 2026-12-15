@@ -449,6 +449,7 @@ def test_render_custom_view_and_cap(scene):
     assert r["result"]["size"] == 2048 and any("capped" in w for w in r["warnings"])
     assert r["result"]["views"][0]["distance"] == 12 and r["result"]["device"] == "cpu"
     assert _png_size(r["result"]["path"]) == (2048, 2048)
+    assert not any("oidn error" in line.lower() for line in list(scene.client.log)[-20:])
 
 
 def test_render_vram_guard_cpu_fallback(scene, monkeypatch, gpu):
@@ -471,6 +472,36 @@ def test_render_gpu_oom_retries_on_cpu(scene, monkeypatch, gpu):
         pytest.skip("no GPU or no NVML: the guard already chose CPU, so there is no GPU attempt to fail")
     assert r["result"]["device"] == "cpu_fallback"
     assert any("out of memory" in w and "retried once on CPU" in w for w in r["warnings"])
+
+
+def test_render_cpu_oom_retries_without_denoising(scene, tmp_path):
+    """A CPU Cycles OOM (e.g. OIDN under a tight PLUMB_WORKER_MEM_MB) retries once with denoising off."""
+    out = str(tmp_path / "cpu_oom.png")
+    code = f"""
+import os, sys, types
+R = sys.modules['_plumb_worker.render']
+orig_bpy = R.bpy
+calls = []
+sc = types.SimpleNamespace(
+    cycles=types.SimpleNamespace(device='CPU', use_denoising=True),
+    render=types.SimpleNamespace(filepath=''),
+)
+def fake_render(write_still=False):
+    calls.append((sc.cycles.device, sc.cycles.use_denoising))
+    if sc.cycles.use_denoising:
+        raise RuntimeError('Error: out of memory\\nError: out of memory\\n')
+    open(sc.render.filepath, 'wb').write(b'ok')
+R.bpy = types.SimpleNamespace(ops=types.SimpleNamespace(render=types.SimpleNamespace(render=fake_render)))
+try:
+    dev, warn = R._render_one(sc, {out!r}, 'cpu', False)
+finally:
+    R.bpy = orig_bpy
+result = {{'dev': dev, 'warn': warn, 'calls': calls, 'exists': os.path.exists({out!r})}}
+"""
+    got = ok(scene.exec_python(code))["result"]["result"]
+    assert got["dev"] == "cpu" and got["exists"] is True
+    assert got["calls"] == [["CPU", True], ["CPU", False]]
+    assert "MEM_LOW" in got["warn"] and "without denoising" in got["warn"]
 
 
 def test_turntable(scene, tmp_path):
