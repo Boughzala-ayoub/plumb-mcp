@@ -119,6 +119,16 @@ def test_contact_sheet_five_passes_with_findings(engine, s2_fixtures, tmp_path):
                   TIMINGS2)
 
 
+def test_contact_sheet_honors_out_dir(engine, tmp_path):
+    ok(engine.scene_open(new=True))
+    ok(engine.scene_edit([{"op": "add", "kind": "cube", "name": "Box", "location": [0, 0, 0.5]}]))
+    out_dir = tmp_path / "custom_sheets" / "nested"
+    r = ok(engine.render_views(kind="contact_sheet", views=["iso"], passes=["clay"], size=128,
+                               overlay_findings=False, out_dir=str(out_dir)))
+    p = Path(r["result"]["path"])
+    assert p.parent == out_dir.resolve() and p.is_file() and p.suffix == ".png"
+
+
 def test_mesh_process_object_writes_back_one_revision(engine, tmp_path):
     ok(engine.scene_open(new=True))
     ok(engine.scene_edit([{"op": "add", "kind": "uv_sphere", "name": "Ball", "segments": 128, "rings": 64,

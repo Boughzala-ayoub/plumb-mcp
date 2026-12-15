@@ -775,7 +775,9 @@ class Engine:
             if not self.last_verify or self.last_verify[0] != rev:
                 self._verify_at(self._verify_params(1, ["all"], None, 0.0, None, None, None))
             findings = self.last_verify[1]
-        out = store.root / "tmp" / f"contact_{store.head_rev()}_{time.strftime('%H%M%S')}_{secrets.token_hex(2)}.png"
+        base = Path(out_dir).resolve() if out_dir else store.root / "tmp"
+        base.mkdir(parents=True, exist_ok=True)
+        out = base / f"contact_{store.head_rev()}_{time.strftime('%H%M%S')}_{secrets.token_hex(2)}.png"
         try:
             r = self.native.call("contact_sheet", {"objects": items, "views": views, "passes": passes, "size": size,
                                                    "findings": findings, "out": str(out), "inline": inline,
@@ -797,6 +799,7 @@ class Engine:
         head = store.head_rev()
         tag = f"{kind}_{head}_{time.strftime('%H%M%S')}_{secrets.token_hex(2)}"
         base = Path(out_dir).resolve() if out_dir else store.root / "tmp"
+        base.mkdir(parents=True, exist_ok=True)
         sim = os.environ.get("PLUMB_SIMULATE_GPU_OOM") == "1"
         p = {"size": size, "samples": samples, "device": device, "simulate_gpu_oom": sim}
         vram = vram_info()
