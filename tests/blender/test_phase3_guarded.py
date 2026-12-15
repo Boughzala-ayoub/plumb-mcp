@@ -415,16 +415,27 @@ def _png_size(path):
     return struct.unpack(">II", head[16:24])
 
 
-def test_render_final_optix(scene):
+def test_render_plan_per_backend(scene):
+    """plan() on every backend, whatever this machine has: Metal has no NVML, so unknown VRAM must not mean CPU."""
+    got = ok(scene.exec_python("import sys\nplan = sys.modules['_plumb_worker.render'].plan\n"
+                               "result = [plan(512, free, 1000, 0, gpu, want)[0] for free, gpu, want in ("
+                               "(None, 'metal', 'auto'), (None, 'optix', 'auto'), (4000, 'optix', 'auto'), "
+                               "(200, 'optix', 'auto'), (200, 'metal', 'auto'), (None, None, 'auto'), "
+                               "(None, 'metal', 'cpu'))]"))["result"]["result"]
+    assert got == ["metal", "cpu", "optix", "cpu_fallback", "cpu_fallback", "cpu", "cpu"]
+
+
+def test_render_final(scene, gpu):
     head = scene.store.head_rev()
-    ok(scene.render_views(kind="final", size=128, samples=4, views=["front"]))  # warm OptiX kernels
+    ok(scene.render_views(kind="final", size=128, samples=4, views=["front"]))  # warm the GPU kernels
     t = time.perf_counter()
     r = ok(scene.render_views(kind="final", size=256, samples=16, inline=True, max_inline_px=200))
     ms = round((time.perf_counter() - t) * 1000)
     res = r["result"]
     assert r["ran_on"] == "worker" and res["grid"] == [2, 2] and len(res["views"]) == 4
     assert _png_size(res["path"]) == (512, 512)
-    assert res["device"] == ("optix" if res["free_vram_mb"] is not None else "cpu")
+    usable = gpu if gpu == "metal" or res["free_vram_mb"] is not None else None  # OptiX needs NVML's number
+    assert res["device"] == (usable or "cpu")
     img = r["result"]["inline_image"]
     assert img["size"] == [200, 200] and base64.b64decode(img["base64"])[:4] == b"\x89PNG"
     assert _intact(scene, head)  # no temp camera, sun, world or engine change survives
@@ -440,20 +451,24 @@ def test_render_custom_view_and_cap(scene):
     assert _png_size(r["result"]["path"]) == (2048, 2048)
 
 
-def test_render_vram_guard_cpu_fallback(scene, monkeypatch):
+def test_render_vram_guard_cpu_fallback(scene, monkeypatch, gpu):
     monkeypatch.setenv("PLUMB_FORCE_FREE_VRAM_MB", "200")
     t = time.perf_counter()
     r = ok(scene.render_views(kind="final", size=256, samples=8, views=["iso"]))
-    assert r["result"]["device"] == "cpu_fallback" and r["result"]["free_vram_forced"]
-    assert any(w.startswith("VRAM_LOW") for w in r["warnings"]) and Path(r["result"]["path"]).is_file()
+    assert r["result"]["free_vram_forced"] and Path(r["result"]["path"]).is_file()
+    if not gpu:  # nothing to guard: the render was going to the CPU anyway
+        assert r["result"]["device"] == "cpu" and any(w.startswith("no ") for w in r["warnings"]), r["warnings"]
+        return
+    assert r["result"]["device"] == "cpu_fallback"
+    assert any(w.startswith("VRAM_LOW") for w in r["warnings"]), r["warnings"]
     record_timing("render_forced_cpu_fallback_ms", round((time.perf_counter() - t) * 1000), TIMINGS3)
 
 
-def test_render_gpu_oom_retries_on_cpu(scene, monkeypatch):
+def test_render_gpu_oom_retries_on_cpu(scene, monkeypatch, gpu):
     monkeypatch.setenv("PLUMB_SIMULATE_GPU_OOM", "1")
     r = ok(scene.render_views(kind="final", size=128, samples=4, views=["front"]))
-    if r["result"]["free_vram_mb"] is None:
-        pytest.skip("no NVML: the guard already chose CPU, so there is no GPU attempt to fail")
+    if not gpu or (gpu == "optix" and r["result"]["free_vram_mb"] is None):
+        pytest.skip("no GPU or no NVML: the guard already chose CPU, so there is no GPU attempt to fail")
     assert r["result"]["device"] == "cpu_fallback"
     assert any("out of memory" in w and "retried once on CPU" in w for w in r["warnings"])
 
@@ -465,7 +480,7 @@ def test_turntable(scene, tmp_path):
     ms = round((time.perf_counter() - t) * 1000)
     res = r["result"]
     assert res["frames"] == 6 and len(res["paths"]) == 6 and Path(res["dir"]).parent == tmp_path
-    assert all(_png_size(p) == (128, 128) for p in res["paths"]) and res["device"] in ("optix", "cpu")
+    assert all(_png_size(p) == (128, 128) for p in res["paths"]) and res["device"] in ("optix", "metal", "cpu")
     assert {"dir", "frames", "paths", "device", "ms", "vram_delta_mb"} <= set(res)
     assert _intact(scene, head)
     record_timing("render_turntable_6x128_4spp", {"ms": ms, "frame_ms_mean": res["frame_ms_mean"],

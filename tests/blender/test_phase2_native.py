@@ -1,5 +1,6 @@
 """Phase 2 native path with a real engine: crash isolation, the S4 cleanup gate graded by bench/checker.py with
 no Blender spawned, contact sheets, mesh_process on a scene object, and the server's import footprint."""
+import importlib.util
 import json
 import os
 import shutil
@@ -12,13 +13,14 @@ from pathlib import Path
 import psutil
 import pytest
 
-from conftest import ROOT, TIMINGS2, ok, record_timing
+from conftest import ROOT, TIMINGS2, blender_pids, ok, record_timing
 from test_phase2_verify import gt_verify, open_fixture
 
 sys.path.insert(0, str(ROOT / "bench"))
 import checker  # noqa: E402
 
 pytestmark = pytest.mark.blender
+HAS_EMBREE = importlib.util.find_spec("embreex") is not None
 
 
 def test_native_crash_mid_call_keeps_session_and_worker(engine, tmp_path, s4_fixtures):
@@ -36,7 +38,7 @@ def test_native_crash_mid_call_keeps_session_and_worker(engine, tmp_path, s4_fix
     assert v["ran_on"] == "native" and engine.native.pid not in (None, native_pid)
     assert engine.client.pid == worker_pid  # the Blender worker never noticed
     st = ok(engine.status())["result"]
-    assert st["native"]["restarts"] == 1 and st["native"]["crashes"] == 1 and st["native"]["embree"] is True
+    assert st["native"]["restarts"] == 1 and st["native"]["crashes"] == 1 and st["native"]["embree"] is HAS_EMBREE
     assert st["worker"]["restarts"] == 0 and st["head"] == engine.store.head_rev()
 
 
@@ -49,11 +51,11 @@ def test_s4_native_cleanup_passes_checker_without_blender(fresh_engine, s4_fixtu
     gt_path = s4_fixtures / f"{name}.json"
     src = s4_fixtures / f"{name}_messy.{fmt}"
     out = tmp_path / f"{name}_{fmt}_clean.glb"
-    before = {p.pid for p in psutil.process_iter(["name"]) if (p.info["name"] or "").lower() == "blender.exe"}
+    before = blender_pids()
     t = time.perf_counter()
     r = ok(e.mesh_process(str(src), export={"path": str(out)}))
     wall = round((time.perf_counter() - t) * 1000, 1)
-    after = {p.pid for p in psutil.process_iter(["name"]) if (p.info["name"] or "").lower() == "blender.exe"}
+    after = blender_pids()
     assert e.client.spawns == 0 and e.client.pid is None and not (after - before), "mesh_process started Blender"
     res, st = r["result"], r["result"]["stats"]
     assert r["ran_on"] == "native" and res["worker_calls"] == 0 and not res["worker_fallback"]
@@ -100,7 +102,7 @@ def test_contact_sheet_five_passes_with_findings(engine, s2_fixtures, tmp_path):
                                inline=True, max_inline_px=768))
     ms = round((time.perf_counter() - t) * 1000, 1)
     res = r["result"]
-    assert r["ran_on"] == "native" and res["device"] == "cpu_embree" and res["vram_delta_mb"] == 0
+    assert r["ran_on"] == "native" and res["device"] == ("cpu_embree" if HAS_EMBREE else "cpu_trimesh") and res["vram_delta_mb"] == 0
     assert res["grid"] == [4, 5] and res["findings_overlaid"] == len(v["findings"]) and res["markers"] > 0
     p = Path(res["path"])
     assert p.parent == engine.store.root / "tmp" and p.suffix == ".png"

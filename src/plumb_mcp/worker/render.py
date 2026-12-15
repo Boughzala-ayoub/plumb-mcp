@@ -6,12 +6,13 @@ is never the one rendered here.
 
 VRAM guard: the server passes NVML free memory (`free_vram_mb`, None when unknown). The estimate is
 tris x 200 B + textures + framebuffer + 512 MB. Short -> halve the resolution down to 256 px, then Cycles on CPU
-(`device: cpu_fallback`) with a VRAM_LOW warning. Unknown VRAM or no OptiX device -> CPU. A GPU out-of-memory
-error gets one retry on CPU.
+(`device: cpu_fallback`) with a VRAM_LOW warning. Unknown VRAM or no GPU device -> CPU. A GPU out-of-memory error
+gets one retry on CPU. Metal (macOS) has unified memory and no NVML, so there unknown VRAM does not rule out the GPU.
 """
 import base64
 import math
 import os
+import sys
 import time
 
 import bpy
@@ -22,6 +23,7 @@ from _plumb_shared.manifest import PlumbError
 
 from . import introspect
 
+BACKEND = "METAL" if sys.platform == "darwin" else "OPTIX"
 MAX_PX = 2048
 MIN_PX = 256
 MARGIN_MB = 512
@@ -68,12 +70,14 @@ def estimate_mb(tris, tex_bytes, px):
     return (tris * 200 + tex_bytes + px * px * FB_BYTES_PX) / 2**20 + MARGIN_MB
 
 
-def plan(size, free_mb, tris, tex_bytes, gpu_ok, want):
-    """-> (device, size, warnings). device: 'optix' | 'cpu' | 'cpu_fallback'."""
+def plan(size, free_mb, tris, tex_bytes, gpu, want):
+    """gpu: 'optix' | 'metal' | None -> (device, size, warnings). device: gpu | 'cpu' | 'cpu_fallback'."""
     if want == "cpu":
         return "cpu", size, []
-    if not gpu_ok:
-        return "cpu", size, ["no OptiX device is enabled in this worker; rendering on CPU"]
+    if not gpu:
+        return "cpu", size, [f"no {BACKEND} device is enabled in this worker; rendering on CPU"]
+    if free_mb is None and gpu == "metal":
+        return gpu, size, []
     if free_mb is None:
         return "cpu", size, ["VRAM unknown (NVML unavailable); rendering on CPU"]
     need = estimate_mb(tris, tex_bytes, size)
@@ -83,17 +87,19 @@ def plan(size, free_mb, tris, tex_bytes, gpu_ok, want):
     if estimate_mb(tris, tex_bytes, s) <= free_mb:
         w = [] if s == size else [f"VRAM_LOW: {free_mb:.0f} MB free < {need:.0f} MB needed at {size}px; "
                                   f"resolution lowered to {s}px"]
-        return "optix", s, w
+        return gpu, s, w
     return "cpu_fallback", size, [f"VRAM_LOW: {free_mb:.0f} MB free < {estimate_mb(tris, tex_bytes, s):.0f} MB "
                                   f"needed even at {s}px; rendering on CPU"]
 
 
-def _gpu_ok():
+def gpu():
+    """The backend that has an enabled device in this worker: 'optix' | 'metal' | None."""
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
-        return prefs.compute_device_type == "OPTIX" and any(d.use and d.type == "OPTIX" for d in prefs.devices)
+        on = prefs.compute_device_type == BACKEND and any(d.use and d.type == BACKEND for d in prefs.devices)
+        return BACKEND.lower() if on else None
     except (KeyError, AttributeError):
-        return False
+        return None
 
 
 def _setup(scene, samples):
@@ -146,19 +152,20 @@ def _place(cam, view, center, radius):
 
 def _is_oom(msg):
     m = msg.lower()
-    return "out of memory" in m or "out_of_memory" in m or ("memory" in m and ("cuda" in m or "optix" in m))
+    return "out of memory" in m or "out_of_memory" in m or ("memory" in m and ("cuda" in m or "optix" in m or "metal" in m))
 
 
 def _render_one(scene, path, device, sim_oom):
     """-> device actually used. One retry on CPU after a GPU out-of-memory error."""
-    scene.cycles.device = "GPU" if device == "optix" else "CPU"
+    on_gpu = device == BACKEND.lower()
+    scene.cycles.device = "GPU" if on_gpu else "CPU"
     scene.render.filepath = path
     try:
-        if sim_oom and device == "optix":
+        if sim_oom and on_gpu:
             raise RuntimeError("Error: CUDA error: Out of memory in cuMemAlloc (simulated)")
         bpy.ops.render.render(write_still=True)
     except RuntimeError as e:
-        if device != "optix" or not _is_oom(str(e)):
+        if not on_gpu or not _is_oom(str(e)):
             raise PlumbError("EXEC_ERROR", f"Cycles render failed: {e}", mutated=True)
         scene.cycles.device = "CPU"
         bpy.ops.render.render(write_still=True)
@@ -216,7 +223,7 @@ def render(p, state):
     obs = _renderables()
     center, radius = _bounds(obs, dg)
     tris, tex = _tris(obs, dg), _texture_bytes()
-    device, size, w = plan(size, p.get("free_vram_mb"), tris, tex, _gpu_ok(), p.get("device", "auto"))
+    device, size, w = plan(size, p.get("free_vram_mb"), tris, tex, gpu(), p.get("device", "auto"))
     warnings += w
     cam = _setup(scene, int(p.get("samples") or 32))
     scene.render.resolution_x = scene.render.resolution_y = size

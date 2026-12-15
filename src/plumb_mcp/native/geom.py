@@ -15,6 +15,19 @@ from scipy.spatial import cKDTree
 EMPTY_UV = np.zeros((0, 3, 2), np.float32)
 
 
+def embree(tm):
+    """Is this mesh ray cast by Embree? trimesh drops to its own r-tree caster when embreex can't be imported."""
+    return type(tm.ray).__module__.endswith("ray_pyembree")
+
+
+def contains(tm, pts):
+    """Inside test by ray parity. Without Embree, trimesh tests nearly every triangle against each (slanted) ray and
+    holds them all in one array, so it gets bounded batches.
+    ponytail: O(points x tris), minutes on 100k+ tris; a rotated r-tree would fix that if embreex ever goes away."""
+    step = len(pts) if embree(tm) else max(1, 1_000_000 // len(tm.faces))
+    return np.concatenate([tm.ray.contains_points(pts[i:i + step]) for i in range(0, len(pts), step)])
+
+
 def load(path):
     with np.load(path) as d:
         uv = d["UV"] if "UV" in d.files else EMPTY_UV

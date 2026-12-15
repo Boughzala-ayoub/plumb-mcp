@@ -13,6 +13,10 @@ import traceback
 PROTO = sys.stdout
 sys.stdout = sys.stderr  # a stray print from any library must never corrupt the framing
 
+from ..procs import watch_parent  # noqa: E402
+
+watch_parent()  # before the slow imports
+
 import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
 
@@ -55,8 +59,7 @@ def main():
     box = trimesh.creation.box()
     engine = type(box.ray).__module__
     ready = {"ready": True, "pid": os.getpid(), "python": sys.version.split()[0],
-             "embree": bool(getattr(trimesh.ray, "has_embree", False)) and engine.endswith("ray_pyembree"),
-             "ray_engine": engine}
+             "embree": geom.embree(box), "ray_engine": engine}
     PROTO.write(json.dumps(ready) + "\n")
     PROTO.flush()
     for line in sys.stdin:

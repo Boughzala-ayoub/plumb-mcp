@@ -178,7 +178,7 @@ async def render_views(kind: Literal["contact_sheet", "final", "turntable"] = "c
                        inline: bool = False, max_inline_px: int = 768, elevation_deg: float = 20.0,
                        out_dir: str | None = None, device: Literal["auto", "cpu"] = "auto") -> CallToolResult:
     """Images for humans. contact_sheet: CPU diagnostic passes (depth, normal, id, wire, clay) with findings drawn
-    on. final: Cycles (OptiX + denoise behind a VRAM guard, else CPU) of `views` (front, right, top, iso, back,
+    on. final: denoised Cycles (OptiX behind a VRAM guard, or Metal, else CPU) of `views` (front, right, top, iso, back,
     left, or {azimuth_deg, elevation_deg, distance}) in one grid PNG. turntable: `frames` Cycles frames around
     the scene. Files are written to disk; `inline: true` adds a thumbnail."""
     return await _call("render_views", kind=kind, views=views, passes=passes, size=size, samples=samples,

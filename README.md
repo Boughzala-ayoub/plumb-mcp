@@ -7,9 +7,9 @@
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--or--later-2ee6a6.svg?style=flat-square)](LICENSE)
 [![Blender 5.2.5 LTS](https://img.shields.io/badge/Blender-5.2.5%20LTS-f5792a.svg?style=flat-square)](https://www.blender.org/)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776ab.svg?style=flat-square)](pyproject.toml)
-[![Platform: Windows 11](https://img.shields.io/badge/Platform-Windows%2011-0078d4.svg?style=flat-square)](#requirements--platform-notes)
+[![Platform: Windows | Linux | macOS](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-0078d4.svg?style=flat-square)](#requirements--platform-notes)
 [![MCP Tools: 13](https://img.shields.io/badge/MCP%20Tools-13-38bdf8.svg?style=flat-square)](#all-13-mcp-tools)
-[![Tests: 259](https://img.shields.io/badge/Tests-259%20Passing-2ee6a6.svg?style=flat-square)](#development--reproducing-the-benchmark)
+[![Tests: 269](https://img.shields.io/badge/Tests-269%20Passing-2ee6a6.svg?style=flat-square)](#development--reproducing-the-benchmark)
 
 <br />
 
@@ -18,6 +18,18 @@
 **[Built with Plumb Showcase](#built-with-plumb)** · **[Watch 1080p Promo Video (45s)](demo/out/plumb_promo.mp4)** · **[Full Benchmark Walkthrough (87s)](demo/out/plumb_vs_official.mp4)** · **[Benchmark Report (`COMPARISON.md`)](bench/results/bench_v1/COMPARISON.md)**
 
 </div>
+
+**Install on Linux or macOS:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/Boughzala-ayoub/plumb-mcp/main/install.sh | bash
+```
+
+**Install on Windows 11 (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/Boughzala-ayoub/plumb-mcp/main/install.ps1 | iex
+```
+
+You need Git and Python 3.11 first. [Details and MCP client setup](#install) are below.
 
 ---
 
@@ -61,36 +73,59 @@ Both hero sculptures below were modeled, shaded, geometrically verified, branche
 
 ---
 
-## One-Command Install (Windows 11)
+## Install
 
-Requires **Windows 11**, **Git**, and **Python 3.11** (`winget install Python.Python.3.11`).
+Install Git and Python 3.11, then run the one-line command from the top of this page.
 
-```powershell
-irm https://raw.githubusercontent.com/Boughzala-ayoub/plumb-mcp/main/install.ps1 | iex
-```
+| | Linux x86_64 | macOS (Apple Silicon) | Windows 11 x64 |
+|---|---|---|---|
+| **Python 3.11** | `uv python install 3.11`, or your distro's `python3.11` and `python3.11-venv` | `brew install python@3.11` | `winget install Python.Python.3.11` |
+| **Blender goes to** | `${XDG_DATA_HOME:-~/.local/share}/plumb` | `~/Library/Application Support/plumb` | `%LOCALAPPDATA%\plumb` |
+
+Intel Macs are not supported, because blender.org stopped publishing Intel macOS builds after Blender 4.5.
 
 <details>
-<summary>Prefer inspecting before running? Clone &amp; setup in one line</summary>
+<summary>Prefer inspecting before running? Clone &amp; setup yourself</summary>
 
+```bash
+# Linux / macOS
+git clone https://github.com/Boughzala-ayoub/plumb-mcp.git && cd plumb-mcp && bash scripts/setup.sh
+```
 ```powershell
+# Windows
 git clone https://github.com/Boughzala-ayoub/plumb-mcp.git; cd plumb-mcp; powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
 </details>
 
 **What the installer does (safely isolated):**
-1. Downloads stock **Blender 5.2.5 LTS** from `download.blender.org`, verifies its SHA-256 hash, and unpacks it to `%LOCALAPPDATA%\plumb` (never touches an existing Blender install).
+1. Downloads stock **Blender 5.2.5 LTS** from `download.blender.org`, verifies its SHA-256 hash, and unpacks it to the folder above (never touches an existing Blender install). To use your own 5.2.5 instead, set `PLUMB_BLENDER`.
 2. Creates a local `.venv`, installs `plumb-mcp`, and runs [`scripts/doctor.py`](scripts/doctor.py) to verify every native geometry library (`manifold3d`, `trimesh`, `embreex`, `fast-simplification`, `xatlas`, `rtree`).
 3. Prints your exact copy-paste MCP config for Claude Code, Claude Desktop, and Cursor.
 
 ### Connect Your MCP Client
 
 **Claude Code:**
+```bash
+# Linux / macOS
+claude mcp add plumb -- "$HOME/plumb-mcp/.venv/bin/plumb-mcp"
+```
 ```powershell
+# Windows
 claude mcp add plumb -- "$env:USERPROFILE\plumb-mcp\.venv\Scripts\plumb-mcp.exe"
 ```
 
-**Claude Desktop / Cursor / generic stdio `mcpServers`:**
+**Claude Desktop / Cursor / generic stdio `mcpServers`** (use the full path, most clients do not expand `~`):
+```json
+{
+  "mcpServers": {
+    "plumb": {
+      "command": "/home/YOUR_USER/plumb-mcp/.venv/bin/plumb-mcp"
+    }
+  }
+}
+```
+On macOS the path starts with `/Users/YOUR_USER`. On Windows:
 ```json
 {
   "mcpServers": {
@@ -108,6 +143,8 @@ claude mcp add plumb -- "$env:USERPROFILE\plumb-mcp\.venv\Scripts\plumb-mcp.exe"
 Plumb is **not** a "10× faster Blender" — both run stock Blender 5.2.5 LTS under the hood. Plumb is built specifically for **autonomous, headless AI agent loops** where LLMs generate scenes, hallucinate old `bpy` APIs, write infinite loops, and need deterministic geometry verification instead of squinting at viewport screenshots.
 
 Every number below comes from our reproducible **`bench-v1`** suite (`N=5`, held-out seed `4207`, `199` runs, `0` failures, verified by an independent Blender `BVHTree` checker with zero imports from `plumb_mcp`). See [`bench/results/bench_v1/COMPARISON.md`](bench/results/bench_v1/COMPARISON.md) for raw data, confidence intervals, and all 13 pre-registered hypotheses (7 supported, 6 refuted).
+
+All of these numbers were measured on one Windows 11 laptop with an RTX 3050. Linux and macOS have not been benchmarked. CI checks that the tools work there, not how fast they are.
 
 | Scenario | Plumb MCP | Official Warm (`--command`) | Official CLI (`*_for_cli`*) | Takeaway |
 |---|---:|---:|---:|---|
@@ -183,7 +220,7 @@ Instead of asking a VLM to guess whether a box is floating from a noisy render, 
 | **Guarded Scripting** | `run_python` | Run `bpy` in the warm Blender 5.2 worker — pre-linted against live RNA, rolled back on error |
 | | `bpy_lookup` | Query exact live Blender 5.2 docs for operators, RNA types, sockets, and enums |
 | **Verify & Render** | `verify` | Tier-0/1 geometric checks (floating, collisions, normals, manifold, scale, UVs, budgets) + `autofix` |
-| | `render_views` | Fast CPU Embree diagnostic contact sheets (clay/wire/normal/depth/ID) or Cycles OptiX renders |
+| | `render_views` | Fast CPU Embree diagnostic contact sheets (clay/wire/normal/depth/ID) or Cycles renders on OptiX, Metal or CPU |
 | | `mesh_process` | Zero-Blender native mesh repair, weld, decimate, fill holes, UV unwrap, and export |
 | **Versioning** | `rev_log` | View revision history, branches, diff stats, and verification status |
 | | `rev_diff` | Diff any two revisions or branches from stored manifests |
@@ -197,19 +234,28 @@ Instead of asking a VLM to guess whether a box is floating from a noisy render, 
 ```mermaid
 flowchart LR
     Agent["MCP Client\n(Claude / Cursor / Codex)"] <-- "stdio JSON-RPC" --> Server["plumb-mcp Server\n(Pure Python, ~73 MB idle)"]
-    Server -- "Live-RNA Lint\n& Guarded Ops" --> Worker["Warm Headless Blender 5.2.5\n(Auto-spawn / Auto-idle / Cycles OptiX)"]
+    Server -- "Live-RNA Lint\n& Guarded Ops" --> Worker["Warm Headless Blender 5.2.5\n(Auto-spawn / Auto-idle / Cycles)"]
     Server -- "Zero-Blender\nMesh & Verify" --> Helper["Isolated Native Helper\n(Manifold3D / Embree / Trimesh / xatlas)"]
     Server <--> Store[("Content-Addressed\n.plumb Revision Store")]
-    Worker -. "Windows Job Object\n(KILL_ON_JOB_CLOSE + 3 GB cap)" .-> OS["Zero Orphan Processes"]
-    Helper -. "Windows Job Object" .-> OS
+    Worker -. "Windows: Job Object + 3 GB cap\nLinux / macOS: process group + parent watchdog" .-> OS["Zero Orphan Processes"]
+    Helper -. "same guard" .-> OS
 ```
 
 ---
 
 ## Development & Reproducing the Benchmark
 
+```bash
+# Linux / macOS: unit, Blender, E2E stdio, hardening and video tests
+.venv/bin/python -m pytest -m "not official"
+```
+
+[CI](.github/workflows/ci.yml) runs the real installer, the unit and stdio tests, and a subset of the Blender tests on Ubuntu, macOS and Windows runners. They have no GPU, so Cycles on OptiX and Metal is not covered there.
+
+The benchmark and the official-server comparison only run on Windows:
+
 ```powershell
-# Run the full automated test suite (242 tests: unit, Blender, E2E stdio, hardening, video)
+# Run the full automated test suite (unit, Blender, E2E stdio, hardening, video, official server)
 .\.venv\Scripts\python -m pytest
 
 # Run the head-to-head benchmark vs Official Blender Lab MCP
@@ -227,9 +273,11 @@ powershell -ExecutionPolicy Bypass -File scripts\setup_official.ps1
 
 ## Requirements & Platform Notes
 
-- **Tested target:** Windows 11, Python 3.11, stock Blender 5.2.5 LTS.
-- **GPU:** Optional NVIDIA RTX GPU accelerates Cycles OptiX final renders; without one, Plumb falls back cleanly to CPU. Diagnostic Embree contact sheets and native mesh processing run on CPU.
-- **Process safety:** Uses Windows Job Objects (`winjob.py`) to cap commit memory and guarantee zero lingering `blender.exe` orphans if the MCP client exits or crashes.
+- **Supported:** Windows 11 x64, Linux x86_64 with glibc, and macOS on Apple Silicon, each with Python 3.11 and stock Blender 5.2.5 LTS.
+- **Linux libraries:** Blender links against X11 and GL even when headless. On a bare Debian or Ubuntu server: `sudo apt install libx11-6 libxext6 libxfixes3 libxi6 libxrender1 libxkbcommon0 libsm6 libgl1`. `setup.sh` tells you if one is missing.
+- **GPU:** Optional. Cycles final renders use OptiX on an NVIDIA RTX GPU (Windows, Linux) or Metal on Apple Silicon, and the CPU otherwise. The VRAM guard reads NVML, so it covers NVIDIA only. Contact sheets and native mesh processing always run on the CPU.
+- **Process safety:** If the MCP client or server dies, Blender and the native helper die with it. Windows does this with a Job Object (`winjob.py`), which also caps each process at 3 GB of committed memory. Linux and macOS use a process group and a watchdog in each child (`procs.py`), and have no memory cap.
+- **Without `embreex`:** Contact sheets still work through trimesh's own ray caster and report `cpu_trimesh`. Expect a few seconds per view instead of a fraction of one.
 
 ---
 

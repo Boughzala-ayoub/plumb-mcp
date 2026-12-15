@@ -15,11 +15,10 @@ import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from conftest import BLENDER, ROOT, ok, record_timing
+from conftest import BLENDER, PLUMB_EXE as EXE, ROOT, ok, record_timing
 
 pytestmark = pytest.mark.blender
 TIMINGS4 = ROOT / "bench" / "results" / "phase4_timings.json"
-EXE = ROOT / ".venv" / "Scripts" / "plumb-mcp.exe"
 
 
 def err(env, code):
@@ -130,11 +129,11 @@ def test_worker_killed_during_long_render(scene):
     assert q["rev"] == head and scene.client.pid != pid and at_head(scene)
 
 
-def test_vram_low_is_a_warning_with_cpu_fallback(scene, monkeypatch):
+def test_vram_low_is_a_warning_with_cpu_fallback(scene, monkeypatch, gpu):
     monkeypatch.setenv("PLUMB_FORCE_FREE_VRAM_MB", "200")
     r = ok(scene.render_views(kind="final", size=64, samples=2, views=["iso"]))
-    assert r["result"]["device"] == "cpu_fallback"
-    assert any(w.startswith("VRAM_LOW") for w in r["warnings"]), r["warnings"]
+    assert r["result"]["device"] == ("cpu_fallback" if gpu else "cpu")
+    assert any(w.startswith("VRAM_LOW" if gpu else "no ") for w in r["warnings"]), r["warnings"]
 
 
 def test_native_crashed_mid_call(scene, tmp_path):

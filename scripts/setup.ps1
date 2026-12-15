@@ -67,7 +67,8 @@ Write-Host "SHA-256 ok: $actual"
 
 if (-not (Test-Path $exe)) {
     Write-Host "Extracting to $blDir ..."
-    Invoke-Checked "tar.exe" @("-xf", $zip, "-C", $blDir)   # bsdtar reads zip; much faster than Expand-Archive
+    # Windows' own bsdtar reads zip, much faster than Expand-Archive. Git's GNU tar, if first on PATH, can't.
+    Invoke-Checked (Join-Path $env:SystemRoot "System32\tar.exe") @("-xf", $zip, "-C", $blDir)
 }
 if (-not (Test-Path $exe)) { throw "blender.exe missing after extract: $exe" }
 @{ version = $BlenderVersion; zip = "$name.zip"; sha256 = $actual; exe = $exe } |

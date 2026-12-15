@@ -2,7 +2,7 @@
 server never imports numpy, trimesh, manifold3d, xatlas or embreex itself (H9 footprint, crash isolation).
 
 - Lazy: spawned on the first native call. New stdin/stdout/stderr pipes, never the server's own stdin.
-- The process joins the server's Job Object (kill-on-close, commit cap) right after spawn.
+- The process joins the server's Job (procs.py: kill-on-close, plus a commit cap on Windows) right after spawn.
 - JSON lines: a READY line, then one request and one response per line. A reader thread queues stdout lines,
   so a call can time out; another drains stderr into a ring buffer.
 - If the helper dies mid-call (a segfaulting wheel, a kill), the call fails with NATIVE_CRASHED and the last
@@ -18,6 +18,7 @@ import threading
 import time
 
 from .manifest import PlumbError
+from .procs import spawn
 
 SPAWNED_NATIVE_PIDS = []  # every helper PID this process started (tests count orphans against these)
 
@@ -64,9 +65,8 @@ class NativeClient:
     def _spawn(self):
         self._kill()
         env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
-        self.proc = subprocess.Popen([sys.executable, "-m", "plumb_mcp.native"], stdin=subprocess.PIPE,
-                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
-                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.proc = spawn([sys.executable, "-m", "plumb_mcp.native"], env, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         SPAWNED_NATIVE_PIDS.append(self.proc.pid)
         if self.job is not None:
             self.job.assign(self.proc)

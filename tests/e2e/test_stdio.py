@@ -1,4 +1,4 @@
-"""End to end over MCP stdio: spawn .venv/Scripts/plumb-mcp.exe with the official mcp client (the same mcp 1.30 the
+"""End to end over MCP stdio: spawn the installed plumb-mcp console script with the official mcp client (the same mcp 1.30 the
 official server uses), list the tools, call all 13, and check envelopes, error codes, the inline image block, that
 no native wheel ever loads in the server process, and that nothing outlives the session."""
 import asyncio
@@ -11,10 +11,9 @@ import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from conftest import BLENDER, ROOT, record_timing
+from conftest import BLENDER, PLUMB_EXE as EXE, ROOT, record_timing
 
 pytestmark = pytest.mark.e2e
-EXE = ROOT / ".venv" / "Scripts" / "plumb-mcp.exe"
 TIMINGS3 = ROOT / "bench" / "results" / "phase3_timings.json"
 TOOLS = {"scene_open", "scene_query", "scene_edit", "run_python", "verify", "render_views", "mesh_process",
          "scene_save", "rev_log", "rev_diff", "rev_checkout", "bpy_lookup", "status"}

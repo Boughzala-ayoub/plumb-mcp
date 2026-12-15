@@ -21,8 +21,7 @@ from mcp.client.stdio import stdio_client
 pytestmark = pytest.mark.official
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BLENDER = os.environ.get("PLUMB_BLENDER") or str(
-    pathlib.Path(os.environ["LOCALAPPDATA"]) / "plumb/blender/blender-5.2.5-windows-x64/blender.exe")
+BLENDER = os.environ["PLUMB_BLENDER"]  # tests/conftest.py sets it
 ISO = ROOT / "third_party" / "blender_user"
 OFFICIAL = ROOT / ".venv-official" / "Scripts" / "blender-mcp.exe"
 OFFICIAL_PY = ROOT / ".venv-official" / "Scripts" / "python.exe"

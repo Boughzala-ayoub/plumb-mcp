@@ -1,6 +1,6 @@
 """Plumb warm worker. Runs inside Blender (PLAN 3.4):
 
-    blender.exe --background --factory-startup --python-exit-code 1 --python <pkg>/worker/main.py
+    blender --background --factory-startup --python-exit-code 1 --python <pkg>/worker/main.py
 
 Env: PLUMB_WORKER_TOKEN (auth, never argv), PLUMB_PKG_DIR (the plumb_mcp package dir), BLENDER_USER_RESOURCES.
 Prints one `PLUMB_WORKER_READY {json}` line, then serves one authenticated JSON-lines TCP connection on
@@ -39,6 +39,8 @@ def _package(name, path):
 
 _package("_plumb_shared", PKG_DIR)
 _package("_plumb_worker", os.path.join(PKG_DIR, "worker"))
+if os.name == "posix":  # on Windows the server's Job Object does this
+    importlib.import_module("_plumb_shared.procs").watch_parent()
 M = importlib.import_module("_plumb_shared.manifest")
 # Importing ops captures Plumb's own operator callables (ops.OPS) before any snippet code or a future
 # Phase 3 `_op_create_function` patch can run, so the guard can never block Plumb's own persistence.
@@ -49,7 +51,7 @@ render = importlib.import_module("_plumb_worker.render")  # Phase 3 Tier 3: Cycl
 OPS = ops.OPS
 PlumbError = M.PlumbError
 
-STATE = {"logical_path": None, "updated": set(), "optix_ms": None, "started": time.time()}
+STATE = {"logical_path": None, "updated": set(), "gpu_ms": None, "started": time.time()}
 
 
 @bpy.app.handlers.persistent
@@ -61,18 +63,19 @@ def _on_depsgraph(scene, depsgraph):
             pass
 
 
-def _enable_optix():
-    """--factory-startup leaves Cycles on NONE; enable OptiX devices once per spawn (SP5)."""
+def _enable_gpu():
+    """--factory-startup leaves Cycles on NONE; enable the OptiX (or, on macOS, Metal) devices once per spawn (SP5)."""
     t = time.perf_counter()
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
-        prefs.compute_device_type = "OPTIX"
+        prefs.compute_device_type = render.BACKEND
         prefs.refresh_devices()
-        for d in prefs.get_devices_for_type("OPTIX"):
-            d.use = d.type == "OPTIX"
-    except Exception as e:  # no GPU / no OptiX: Cycles stays on CPU, renders report it (Phase 3)
-        STATE["optix_error"] = f"{type(e).__name__}: {e}"
-    STATE["optix_ms"] = round((time.perf_counter() - t) * 1000, 1)
+        for d in prefs.get_devices_for_type(render.BACKEND):
+            # macOS VMs expose an "Apple Paravirtual device" that is no real Metal GPU: leave those on CPU
+            d.use = d.type == render.BACKEND and "paravirtual" not in d.name.lower()
+    except Exception as e:  # no usable GPU: Cycles stays on CPU, renders report it (Phase 3)
+        STATE["gpu_error"] = f"{type(e).__name__}: {e}"
+    STATE["gpu_ms"] = round((time.perf_counter() - t) * 1000, 1)
 
 
 def _settle():
@@ -102,8 +105,9 @@ def m_worker_info(p):
             "modules": mods,
             "numpy_file": numpy.__file__, "logical_path": STATE["logical_path"], "filepath": bpy.data.filepath,
             "cycles_compute_device_type": prefs.compute_device_type,
-            "cycles_devices_used": [d.name for d in prefs.devices if d.use], "optix_ms": STATE["optix_ms"],
-            "optix_error": STATE.get("optix_error"), "user_resources": bpy.utils.resource_path("USER"),
+            "cycles_devices_used": [d.name for d in prefs.devices if d.use],  # the CPU is in here too
+            "cycles_gpu": render.gpu(), "gpu_ms": STATE["gpu_ms"],
+            "gpu_error": STATE.get("gpu_error"), "user_resources": bpy.utils.resource_path("USER"),
             "uptime_s": round(time.time() - STATE["started"], 1)}
 
 
@@ -320,5 +324,5 @@ def serve():
 
 if __name__ == "__main__":
     bpy.app.handlers.depsgraph_update_post.append(_on_depsgraph)
-    _enable_optix()
+    _enable_gpu()
     serve()

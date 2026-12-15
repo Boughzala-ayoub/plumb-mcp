@@ -1,4 +1,5 @@
 """Phase 2 native math and the helper process, without Blender."""
+import importlib.util
 import json
 import subprocess
 import sys
@@ -103,7 +104,7 @@ def test_native_helper_crash_and_kill_mid_call_then_respawn():
     try:
         st = c.call("ping")
         pid1 = st["pid"]
-        assert c.ready["embree"] is True and c.ready["ray_engine"].endswith("ray_pyembree")
+        assert c.ready["embree"] is (importlib.util.find_spec("embreex") is not None), c.ready
         with pytest.raises(PlumbError) as e:  # an access violation inside the helper, like xatlas's
             c.call("crash")
         assert e.value.code == "NATIVE_CRASHED" and e.value.extra["exit_code"] != 0

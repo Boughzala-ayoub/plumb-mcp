@@ -11,7 +11,7 @@ from pathlib import Path
 import psutil
 import pytest
 
-from conftest import ROOT, ok, record_timing
+from conftest import BLENDER_ROOT, ROOT, ok, record_timing
 from plumb_mcp.manifest import PlumbError
 
 pytestmark = pytest.mark.blender
@@ -59,7 +59,7 @@ def test_ping_p50_and_protocol(engine):
     assert st["worker"]["alive"] and st["head"] == "r0001" and st["worker"]["job"]["processes_active"] >= 1
 
 
-def test_no_venv_modules_in_worker(engine, blender_exe):
+def test_no_venv_modules_in_worker(engine):
     ok(engine.scene_open(new=True))
     info = engine.worker_call("worker_info")
     mods = info["modules"]
@@ -68,7 +68,7 @@ def test_no_venv_modules_in_worker(engine, blender_exe):
     assert not bad, f"venv modules loaded inside Blender: {bad}"
     assert not [n for n in mods if n == "plumb_mcp" or n.startswith("plumb_mcp.")], "the real package must not load"
     assert not [p for p in info["sys_path"] if any(_under(p, v) for v in venvs) or _under(p, ROOT / "src")]
-    assert _under(info["numpy_file"], blender_exe.parent), info["numpy_file"]
+    assert _under(info["numpy_file"], BLENDER_ROOT), info["numpy_file"]
     src = ROOT / "src" / "plumb_mcp"
     assert Path(mods["_plumb_shared.manifest"]).resolve() == (src / "manifest.py").resolve()
     assert Path(mods["_plumb_worker.ops"]).resolve() == (src / "worker" / "ops.py").resolve()
@@ -77,18 +77,20 @@ def test_no_venv_modules_in_worker(engine, blender_exe):
     assert "PLUMB_WORKER_TOKEN" not in engine.exec_python("import os\nresult = sorted(os.environ)")["result"]["result"]
 
 
-def test_worker_profile_and_optix(engine):
+def test_worker_profile_and_gpu(engine):
     ok(engine.scene_open(new=True))
     info = engine.worker_call("worker_info")
     assert "plumb" in info["user_resources"].lower(), info["user_resources"]
-    # prefs survive read_homefile/open_mainfile: OptiX stays enabled after scene loads
-    assert info["cycles_compute_device_type"] == "OPTIX", info.get("optix_error")
-    assert info["cycles_devices_used"], "an OptiX device should be in use on this machine"
-    record_timing("optix_enable_ms", info["optix_ms"])
+    if not info["cycles_gpu"]:
+        pytest.skip(f"no Cycles GPU on this machine: {info['gpu_error']}")
+    # prefs survive read_homefile/open_mainfile: the GPU stays enabled after scene loads
+    assert info["cycles_gpu"] == ("metal" if sys.platform == "darwin" else "optix") and info["cycles_devices_used"]
+    record_timing("optix_enable_ms", info["gpu_ms"])
 
 
-def test_manifest_module_runs_on_blenders_python(blender_exe):
-    py = blender_exe.parent / "5.2" / "python" / "bin" / "python.exe"
+def test_manifest_module_runs_on_blenders_python():
+    res = BLENDER_ROOT / "Contents" / "Resources" if sys.platform == "darwin" else BLENDER_ROOT
+    py = res / "5.2" / "python" / "bin" / ("python.exe" if sys.platform == "win32" else "python3.13")
     code = ("import importlib.util,sys; s=importlib.util.spec_from_file_location('m', sys.argv[1]); "
             "m=importlib.util.module_from_spec(s); s.loader.exec_module(m); "
             "a={'objects':{'A':{'location':[0,0,0]}},'datablocks':{}}; "
@@ -120,7 +122,7 @@ def test_killed_worker_recovers_at_head(fresh_engine):
     head = e.store.head_rev()
     pid = e.client.pid
     psutil.Process(pid).kill()
-    assert _gone(pid) is not None
+    e.client.proc.wait(5)  # not _gone(): on Linux a multithreaded process shows as a zombie before it can be reaped
     t = time.perf_counter()
     q = ok(e.scene_query("cameras_lights"))  # any worker call
     recovery_ms = (time.perf_counter() - t) * 1000
@@ -167,33 +169,45 @@ def test_idle_shutdown_and_respawn(fresh_engine):
 
 
 STANDIN = r"""
-import sys, time
+import sys, threading, time
 from plumb_mcp.engine import Engine
 e = Engine(scratch_dir=sys.argv[1])
-r = e.scene_open(new=True)
-assert r["ok"], r
-print(e.client.pid, flush=True)
+def start():  # like an MCP tool call: a worker thread starts both children and then goes away
+    r = e.scene_open(new=True)
+    assert r["ok"], r
+    assert e.native.call("ping")["pong"]
+t = threading.Thread(target=start); t.start(); t.join()
+if sys.argv[2] == "busy":  # neither child is reading, so neither sees the EOF of a dead server
+    threading.Thread(target=lambda: e.run_python("while True: pass", timeout_s=600), daemon=True).start()
+    threading.Thread(target=lambda: e.native.call("sleep", {"s": 600}), daemon=True).start()
+time.sleep(2)
+print(e.client.proc.poll(), e.native.proc.poll(), e.client.pid, e.native.pid, flush=True)
 time.sleep(600)
 """
 
 
-def test_hard_killed_server_leaves_no_blender(tmp_path):
-    """Killing the server process (TerminateProcess, no cleanup code runs) closes its Job Object handle,
-    which kills the worker: 0 blender.exe orphans within 5 s."""
-    srv = subprocess.Popen([sys.executable, "-c", STANDIN, str(tmp_path)], stdin=subprocess.DEVNULL,
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                           env={**os.environ, "PLUMB_BLENDER": os.environ.get("PLUMB_BLENDER", "")})
+@pytest.mark.parametrize("state", ["idle", "busy"])
+def test_hard_killed_server_leaves_no_blender(tmp_path, state):
+    """Kill the server process (TerminateProcess / SIGKILL, no cleanup code runs): the worker and the native helper
+    are gone within 5 s, through the Job Object on Windows and procs.watch_parent elsewhere."""
+    srv = subprocess.Popen([sys.executable, "-c", STANDIN, str(tmp_path), state], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
-        line = srv.stdout.readline()
-        assert line.strip().isdigit(), srv.stderr.read()[-2000:]
-        bpid = int(line)
-        assert psutil.Process(bpid).name().lower() == "blender.exe"
-        for p in [psutil.Process(srv.pid)] + psutil.Process(srv.pid).children(recursive=True):
-            if p.name().lower() == "python.exe":
+        line = srv.stdout.readline().split()
+        if line[:2] != ["None", "None"]:
+            srv.kill()  # or reading its stderr would wait for it to finish
+            pytest.fail(f"the server or a child died on its own: {line} {srv.stderr.read()[-2000:]}")
+        bpid, npid = map(int, line[2:])
+        assert psutil.Process(bpid).name().lower().startswith("blender")
+        if sys.platform == "win32":  # the venv's python.exe is a launcher; the server is its child
+            for p in psutil.Process(srv.pid).children():
                 p.kill()
+        srv.kill()
         took = _gone(bpid)
-        assert took is not None, f"blender.exe {bpid} outlived its server"
-        record_timing("orphan_teardown_ms", round(took * 1000, 1))
+        assert took is not None, f"Blender {bpid} outlived its server"
+        assert _gone(npid) is not None, f"native helper {npid} outlived its server"
+        if state == "idle":
+            record_timing("orphan_teardown_ms", round(took * 1000, 1))
     finally:
         if srv.poll() is None:
             srv.kill()

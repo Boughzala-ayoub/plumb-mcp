@@ -100,7 +100,7 @@ def _gap(a, b, limit):
 # --------------------------------------------------------------------------- ground_contact (B2, Fable R2)
 
 def _cast(origins, direction, target):
-    """Distances along direction from origins to the first hit on target (trimesh over Embree)."""
+    """Distances along direction from origins to the first hit on target (trimesh, over Embree if installed)."""
     if not len(origins):
         return np.zeros(0), np.zeros(0, int), np.zeros(0, int)
     d = np.tile(np.asarray(direction, np.float64), (len(origins), 1))
@@ -218,11 +218,13 @@ def interpenetration(objs, tol, out, sinking):
                 continue
             bb = np.asarray(inter.bounding_box(), np.float64)
             lo, hi, exact = bb[:3], bb[3:], True
-        else:  # Embree inside test (ray parity) of one mesh's points against the more closed one
+        else:  # inside test (ray parity) of one mesh's points against the more closed one
             cont, other = (b, a) if b.m.cert()["boundary_edges"] <= a.m.cert()["boundary_edges"] else (a, b)
             pts = geom.probe_points(other.Vw, other.F, 4000)
             pts = pts[np.all((pts >= cont.lo) & (pts <= cont.hi), axis=1)]
-            inside = cont.tm.ray.contains_points(pts) if len(pts) else np.zeros(0, bool)
+            # Nudged to the overlap's centre: rounding would decide on faces the two share, and those carry the depth
+            mid = (np.maximum(a.lo, b.lo) + np.minimum(a.hi, b.hi)) / 2
+            inside = geom.contains(cont.tm, pts + (mid - pts) * 1e-4) if len(pts) else np.zeros(0, bool)
             if not inside.any():
                 continue
             P = pts[inside]

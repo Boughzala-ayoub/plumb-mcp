@@ -1,9 +1,9 @@
 """CPU Embree contact sheets (PLAN 3.2 `render_views kind="contact_sheet"`). Native helper only.
 
-One ray per pixel through trimesh's Embree engine, then every pass is shaded from the same hit buffer:
-clay (2-light Lambert), wire (barycentric distance to the nearest edge against the pixel footprint), normal,
-depth, id (hashed per-object palette). Views are framed on the scene bounds. Findings are drawn as markers with
-their measured number, in DejaVu Sans from matplotlib's bundled fonts (no system fonts).
+One ray per pixel through trimesh's Embree engine (or its own r-tree caster without embreex), then every pass is
+shaded from the same hit buffer: clay (2-light Lambert), wire (barycentric distance to the nearest edge against the
+pixel footprint), normal, depth, id (hashed per-object palette). Views are framed on the scene bounds. Findings are
+drawn as markers with their measured number, in DejaVu Sans from matplotlib's bundled fonts (no system fonts).
 """
 import base64
 import colorsys
@@ -77,12 +77,48 @@ def project(cam, p, size):
     return (x + 1) / 2 * size, (1 - y) / 2 * size
 
 
+def _trace_rtree(tm, cam, size, xs, ys, d):
+    """trace() without Embree. trimesh's own caster tests every triangle whose box overlaps the ray's box, and a
+    slanted ray's box is the whole scene (2.3 GB for 5k tris at 96 px). After the perspective divide the pixel rays
+    all run along z and their boxes are lines, so cast there (in pixel units) and map the hits back.
+    ponytail: the r-tree query is a Python loop, a few seconds per view; Embree is the fast path."""
+    dist, right, up, fwd = cam["distance"], cam["right"], cam["up"], cam["fwd"]
+    near = dist * 1e-4
+    V, F = np.asarray(tm.vertices) - cam["eye"], np.asarray(tm.faces)
+    front = (V @ fwd)[F] > near
+    whole, cut = np.flatnonzero(front.all(1)), np.flatnonzero(front.any(1) & ~front.all(1))
+    Vs, Fs, src = [V], [F[whole]], [whole]
+    for i in cut:  # e.g. a floor that runs on under the camera: clip it at the near plane
+        v, f, _ = trimesh.intersections.slice_faces_plane(V[F[i]], np.array([[0, 1, 2]]), fwd, fwd * near)
+        if not len(f):
+            continue
+        Fs.append(f + sum(map(len, Vs)))
+        Vs.append(v)
+        src.append(np.full(len(f), i))
+    V, F, src = np.concatenate(Vs), np.concatenate(Fs), np.concatenate(src)
+    if not len(F):
+        return np.zeros((0, 3)), np.zeros(0, int), np.zeros(0, int)
+    k = size / 2 / math.tan(math.radians(FOV / 2))
+    z = np.maximum(V @ fwd, near)  # vertices behind the camera belong to no face by now
+    flat = trimesh.Trimesh(np.column_stack([V @ right, V @ up, np.full(len(V), -dist)]) / z[:, None] * k, F,
+                           process=False)
+    o = np.column_stack([xs.ravel() * k, ys.ravel() * k, np.full(xs.size, flat.bounds[0, 2] - 1)])
+    caster = trimesh.ray.ray_triangle.RayMeshIntersector(flat)
+    hit, ray, tri = caster.intersects_location(o, np.tile([0.0, 0.0, 1.0], (len(o), 1)), multiple_hits=False)
+    if not len(ray):
+        return np.zeros((0, 3)), ray, tri
+    along = -dist * k / hit[:, 2]
+    return cam["eye"] + d[ray] * (along / (d[ray] @ fwd))[:, None], ray, src[tri]
+
+
 def trace(tm, cam, size):
     t = math.tan(math.radians(FOV / 2))
     c = (np.arange(size) + 0.5) / size * 2 - 1
     xs, ys = np.meshgrid(c * t, -c * t)
     d = cam["fwd"] + xs.reshape(-1, 1) * cam["right"] + ys.reshape(-1, 1) * cam["up"]
     d /= np.linalg.norm(d, axis=1, keepdims=True)
+    if not geom.embree(tm):
+        return d, *_trace_rtree(tm, cam, size, xs, ys, d)
     o = np.tile(cam["eye"], (len(d), 1))
     loc, ray, tri = tm.ray.intersects_location(o, d, multiple_hits=False)
     return d, loc, ray, tri
@@ -205,7 +241,7 @@ def contact_sheet(p, cache):
     os.makedirs(os.path.dirname(p["out"]), exist_ok=True)
     sheet.save(p["out"])
     res = {"path": p["out"], "grid": [len(views), len(passes)], "passes": passes, "views": cams, "size": size,
-           "device": "cpu_embree" if type(tm.ray).__module__.endswith("ray_pyembree") else "cpu_numpy_degraded",
+           "device": "cpu_embree" if geom.embree(tm) else "cpu_trimesh",
            "tris": int(len(tm.faces)), "markers": marked, "vram_delta_mb": 0}
     if p.get("inline"):
         cap = int(p.get("max_inline_px") or 768)

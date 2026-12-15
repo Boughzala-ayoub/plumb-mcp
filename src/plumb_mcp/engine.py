@@ -21,6 +21,7 @@ from . import manifest as M
 from . import tier0
 from .manifest import PlumbError
 from .native_client import NativeClient
+from .paths import default_scratch_dir
 from .revstore import RevStore, fingerprint
 from .worker_client import WorkerClient
 
@@ -153,9 +154,9 @@ class Engine:
         keep = keep_snapshots if keep_snapshots is not None else os.environ.get("PLUMB_KEEP_SNAPSHOTS", "all")
         self.keep = None if str(keep) == "all" else int(keep)
         self.scratch_dir = Path(scratch_dir or os.environ.get("PLUMB_SCRATCH_DIR")
-                                or Path(os.environ.get("LOCALAPPDATA", Path.home())) / "plumb" / "scratch")
+                                or default_scratch_dir())
         self.client = WorkerClient(blender, user_resources, mem_mb, idle_s, on_spawn=self._on_spawn)
-        self.native = NativeClient(job=self.client.job, idle_s=idle_s)  # same Job Object as the worker
+        self.native = NativeClient(job=self.client.job, idle_s=idle_s)  # same Job as the worker
         self.store = None
         self.logical_path = None  # the user's .blend, or None for new / imported scenes
         self.started = time.time()
@@ -809,7 +810,7 @@ class Engine:
                      inline=False, max_inline_px=768, samples=32, frames=48, elevation_deg=20.0, out_dir=None,
                      device="auto"):
         """kind='contact_sheet': diagnostic passes on the CPU (Embree, native helper). kind='final' / 'turntable':
-        Cycles in the worker (OptiX + OIDN behind the VRAM guard, worker/render.py)."""
+        Cycles in the worker (OptiX behind the VRAM guard, or Metal, plus OIDN: worker/render.py)."""
         store = self._need_scene()
         if kind in ("final", "turntable"):
             return self._cycles(kind, views, size, samples, frames, elevation_deg, inline, max_inline_px, out_dir,
@@ -852,7 +853,7 @@ class Engine:
         sim = os.environ.get("PLUMB_SIMULATE_GPU_OOM") == "1"
         p = {"size": size, "samples": samples, "device": device, "simulate_gpu_oom": sim}
         vram = vram_info()
-        warnings = [] if vram["free_mb"] is not None else ["VRAM unknown (NVML unavailable); rendering on CPU"]
+        warnings = []  # the worker says why it picked its device (worker/render.py plan)
         try:
             with VramSampler() as vs:
                 if kind == "final":

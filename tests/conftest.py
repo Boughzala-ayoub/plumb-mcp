@@ -7,15 +7,20 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 import psutil
 import pytest
 
+from plumb_mcp.paths import default_blender_path
+
 ROOT = Path(__file__).resolve().parents[1]
-BLENDER = Path(os.environ.get("PLUMB_BLENDER") or Path(os.environ.get("LOCALAPPDATA", ""))
-               / "plumb/blender/blender-5.2.5-windows-x64/blender.exe")
+BLENDER = Path(os.environ.get("PLUMB_BLENDER") or default_blender_path())
+os.environ["PLUMB_BLENDER"] = str(BLENDER)  # bench/checker.py and gen_fixtures.py may not import plumb_mcp's default
+BLENDER_ROOT = BLENDER.parents[2] if sys.platform == "darwin" else BLENDER.parent  # Blender.app, or the unpacked dir
+PLUMB_EXE = Path(sys.executable).with_name("plumb-mcp.exe" if sys.platform == "win32" else "plumb-mcp")
 TIMINGS = ROOT / "bench" / "results" / "phase1_timings.json"
 
 
@@ -48,9 +53,17 @@ def fresh_engine(blender_exe, tmp_path):
         e.close()
 
 
+@pytest.fixture(scope="session")
+def gpu(blender_exe, tmp_path_factory):
+    """'optix' | 'metal' | None: what Cycles has enabled in a worker on this machine. CI runners have none."""
+    from plumb_mcp.engine import Engine
+    with Engine(blender=blender_exe, scratch_dir=tmp_path_factory.mktemp("gpu")) as e:
+        return e.worker_call("worker_info")["cycles_gpu"]
+
+
 def run_blender(blender_exe, code, *args, timeout=120):
     """Run a throwaway Blender (not a Plumb worker) to build or edit fixture files outside Plumb."""
-    script = Path(os.environ.get("TEMP", ".")) / f"plumb_fixture_{os.getpid()}_{time.monotonic_ns()}.py"
+    script = Path(tempfile.gettempdir()) / f"plumb_fixture_{os.getpid()}_{time.monotonic_ns()}.py"
     script.write_text(code, encoding="utf-8")
     try:
         p = subprocess.run([str(blender_exe), "--background", "--factory-startup", "--python-exit-code", "1",
@@ -61,6 +74,10 @@ def run_blender(blender_exe, code, *args, timeout=120):
         script.unlink(missing_ok=True)
     assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
     return p.stdout
+
+
+def blender_pids():
+    return {p.pid for p in psutil.process_iter(["name"]) if (p.info["name"] or "").lower().startswith("blender")}
 
 
 def ok(env):
@@ -109,9 +126,10 @@ def no_orphan_workers():
 
     def alive():
         out = []
-        for pid, exe in [(p, "blender.exe") for p in SPAWNED_PIDS] + [(p, "python.exe") for p in SPAWNED_NATIVE_PIDS]:
+        for pid, exe in [(p, "blender") for p in SPAWNED_PIDS] + [(p, "python") for p in SPAWNED_NATIVE_PIDS]:
             try:
-                if psutil.Process(pid).name().lower() == exe:
+                p = psutil.Process(pid)
+                if p.name().lower().startswith(exe) and p.status() != psutil.STATUS_ZOMBIE:
                     out.append((pid, exe))
             except psutil.NoSuchProcess:
                 pass

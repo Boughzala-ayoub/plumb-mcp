@@ -1,9 +1,10 @@
 """Spawn, talk to, and respawn the warm Blender worker (PLAN 3.4).
 
-- Always `blender.exe` (never blender-launcher.exe, so the PID we hold is the real process).
+- Always the real `blender` binary (never blender-launcher.exe, so the PID we hold is the real process).
 - stdin=DEVNULL: a child that inherits the stdio MCP server's stdin blocks at startup on Windows (Phase 0).
 - The auth token travels in PLUMB_WORKER_TOKEN, never argv. BLENDER_USER_RESOURCES is Plumb-owned.
-- The process goes into a Job Object right after spawn: kill-on-close plus a commit cap (PLUMB_WORKER_MEM_MB).
+- The process goes into a Job right after spawn (procs.py): kill-on-close everywhere, plus a commit cap
+  (PLUMB_WORKER_MEM_MB) on Windows.
 - One reader thread per pipe drains into a ring buffer for the whole process life (a full pipe would deadlock
   Blender); the stdout reader also spots the READY line.
 - JSON lines over 127.0.0.1. A per-call timeout kills the worker; the next call respawns it and the
@@ -12,40 +13,45 @@
 import collections
 import json
 import os
+import platform
 import secrets
 import socket
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
 
 from .manifest import PlumbError
-from .winjob import Job
+from .paths import default_blender_path, default_user_resources
+from .procs import Job, spawn
 
 PKG_DIR = Path(__file__).resolve().parent
 WORKER_MAIN = PKG_DIR / "worker" / "main.py"
-DEFAULT_BLENDER = Path(os.environ.get("LOCALAPPDATA", "")) / "plumb/blender/blender-5.2.5-windows-x64/blender.exe"
 SPAWNED_PIDS = []  # every worker PID this process started (tests count orphans against these)
 
 
 def find_blender(path=None):
-    p = Path(path or os.environ.get("PLUMB_BLENDER") or DEFAULT_BLENDER)
+    p = Path(path or os.environ.get("PLUMB_BLENDER") or default_blender_path())
     if p.name.lower() == "blender-launcher.exe":
         p = p.with_name("blender.exe")
     if not p.is_file():
-        raise PlumbError("NOT_FOUND", f"Blender not found at {p}", hint="set PLUMB_BLENDER to blender.exe")
+        setup, exe = {"win32": ("setup.ps1", "blender.exe"),
+                      "darwin": ("setup.sh", "Blender.app/Contents/MacOS/Blender")}.get(sys.platform,
+                                                                                       ("setup.sh", "blender"))
+        hint = f"run scripts/{setup}, or set PLUMB_BLENDER to the full path of {exe}"
+        if (sys.platform, platform.machine()) == ("darwin", "x86_64"):
+            hint += " (blender.org has no Blender 5.2 for Intel Macs)"
+        raise PlumbError("NOT_FOUND", f"Blender not found at {p}", hint=hint)
     return p
-
-
-def default_user_resources():
-    return Path(os.environ.get("LOCALAPPDATA", Path.home())) / "plumb" / "blender_user"
 
 
 class WorkerClient:
     def __init__(self, blender=None, user_resources=None, mem_mb=None, idle_s=None, call_timeout_s=300.0,
                  ready_timeout_s=60.0, on_spawn=None):
         self.blender = find_blender(blender)
-        self.user_resources = Path(user_resources or default_user_resources())
+        self.user_resources = Path(user_resources or os.environ.get("PLUMB_USER_RESOURCES")
+                                   or default_user_resources())
         self.mem_mb = int(mem_mb or os.environ.get("PLUMB_WORKER_MEM_MB", 3072))
         self.idle_s = float(idle_s if idle_s is not None else os.environ.get("PLUMB_IDLE_S", 900))
         self.call_timeout_s = call_timeout_s
@@ -95,8 +101,7 @@ class WorkerClient:
             env.pop(k, None)
         cmd = [str(self.blender), "--background", "--factory-startup", "--python-exit-code", "1",
                "--python", str(WORKER_MAIN)]
-        self.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                     env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.proc = spawn(cmd, env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         SPAWNED_PIDS.append(self.proc.pid)
         self.job.assign(self.proc)
         ready, box = threading.Event(), []
@@ -214,4 +219,5 @@ class WorkerClient:
         return {"pid": self.pid, "alive": self.alive(), "spawns": self.spawns, "restarts": max(0, self.spawns - 1),
                 "spawn_ms": self.spawn_ms, "uptime_s": round(time.time() - self.started_at, 1) if self.alive() else None,
                 "rss_mb": rss, "last_latencies_ms": list(self.latencies), "blender": str(self.blender),
-                "mem_cap_mb": self.mem_mb, "idle_s": self.idle_s, "job": self.job.stats() if self.job.handle else None}
+                "mem_cap_mb": self.mem_mb if sys.platform == "win32" else None,  # only a Job Object enforces it
+                "idle_s": self.idle_s, "job": self.job.stats() if self.job.handle else None}

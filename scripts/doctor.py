@@ -4,6 +4,9 @@
     .venv\\Scripts\\python scripts\\doctor.py --spikes        # + SP1..SP14
     .venv\\Scripts\\python scripts\\doctor.py --spikes --only SP7,SP12
 
+On Linux and macOS: .venv/bin/python scripts/doctor.py. The spikes are Phase 0's Windows + NVIDIA record and only run
+there.
+
 Scratch goes to .plumb_phase0/ (gitignored). The spike JSON is also copied to bench/results/phase0_spikes.json
 so reviewers can audit PLAN.md "Phase 0 findings" against it. Every Blender runs with stdin=DEVNULL, a
 Plumb-owned BLENDER_USER_RESOURCES, and is killed on timeout; the run ends by asserting zero orphans.
@@ -26,15 +29,15 @@ import traceback
 import urllib.request
 from ctypes import wintypes
 
+from plumb_mcp.paths import default_blender_path, plumb_home
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORK = ROOT / ".plumb_phase0"
 PUBLISHED = ROOT / "bench" / "results" / "phase0_spikes.json"
-BLENDER = pathlib.Path(os.environ.get("PLUMB_BLENDER") or pathlib.Path(os.environ["LOCALAPPDATA"])
-                       / "plumb/blender/blender-5.2.5-windows-x64/blender.exe")
-PIN = BLENDER.parent.parent / f"{BLENDER.parent.name}.json"
+BLENDER = pathlib.Path(os.environ.get("PLUMB_BLENDER") or default_blender_path())
 USER_RES = WORK / "blender_user"
 SPIKE_PY = ROOT / "scripts" / "spikes_blender.py"
-OUR_BLENDERS = []  # every blender.exe PID this run started
+OUR_BLENDERS = []  # every Blender PID this run started
 
 
 def timed(fn, *a, **k):
@@ -150,7 +153,10 @@ def wheel_smoke():
     r = {}
 
     def check(pkg, fn):
-        r[pkg] = {"version": md.version(pkg), **attempt(fn)}
+        try:
+            r[pkg] = {"version": md.version(pkg), **attempt(fn)}
+        except md.PackageNotFoundError:
+            r[pkg] = {"version": None, "ok": False, "error": "not installed"}
 
     check("numpy", lambda: float((np.eye(3) @ np.arange(3.0)).sum()))
 
@@ -175,6 +181,8 @@ def wheel_smoke():
         assert hit[0] >= 0
         return {"has_embree": True, "engine": engine, "face_hit": int(hit[0])}
     check("embreex", embree_op)
+    if r["embreex"]["version"] is None:  # broken is an error, absent is not
+        r["embreex"].update(ok=True, optional="not installed: contact sheets use trimesh's slower ray caster")
 
     def manifold_op():
         import manifold3d as m3
@@ -218,6 +226,9 @@ def wheel_smoke():
         return {"gpu": pynvml.nvmlDeviceGetName(h), "total_mb": mem.total // 2**20, "used_mb": mem.used // 2**20,
                 "driver": pynvml.nvmlSystemGetDriverVersion()}
     check("nvidia-ml-py", nvml_op)
+    if not r["nvidia-ml-py"]["ok"]:
+        r["nvidia-ml-py"].update(ok=True, optional="no NVIDIA GPU or driver: Cycles renders on "
+                                                   + ("Metal" if sys.platform == "darwin" else "CPU"))
 
     def pil_op():
         from PIL import Image
@@ -279,11 +290,14 @@ def doctor():
     WORK.mkdir(exist_ok=True)
     d = {"python": sys.version, "platform": platform.platform(), "venv": sys.prefix}
     d["blender"] = {"exe": str(BLENDER), "exists": BLENDER.exists()}
-    if PIN.exists():
-        d["blender"]["pin"] = json.loads(PIN.read_text(encoding="utf-8-sig"))
-    v = subprocess.run([str(BLENDER), "--version"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                       timeout=120, env=blender_env())
-    banner = v.stdout.splitlines()[0] if v.stdout else ""
+    pin = next(iter(sorted((plumb_home() / "blender").glob("blender-5.2.5-*.json"))), None)  # setup's SHA-256 record
+    if pin and BLENDER == default_blender_path():
+        d["blender"]["pin"] = json.loads(pin.read_text(encoding="utf-8-sig"))
+    v = attempt(lambda: subprocess.run([str(BLENDER), "--version"], stdin=subprocess.DEVNULL, capture_output=True,
+                                       text=True, timeout=120, env=blender_env()))
+    banner = v["value"].stdout.splitlines()[0] if v["ok"] and v["value"].stdout else ""
+    if not banner:
+        d["blender"]["error"] = v["value"].stderr[-1000:] if v["ok"] else v["error"]
     d["blender"]["banner"] = banner
     d["blender"]["lts"] = lts_check(banner)
     d["wheels"] = wheel_smoke()
@@ -729,7 +743,7 @@ def publish(results):
 def orphans():
     import psutil
     return [pid for pid in OUR_BLENDERS if psutil.pid_exists(pid)
-            and psutil.Process(pid).name().lower() == "blender.exe"]
+            and psutil.Process(pid).name().lower().startswith("blender")]
 
 
 def main():
@@ -737,10 +751,17 @@ def main():
     ap.add_argument("--spikes", action="store_true")
     ap.add_argument("--only", default="", help="comma list, e.g. SP7,SP12")
     a = ap.parse_args()
+    if a.spikes and sys.platform != "win32":
+        ap.error("the Phase 0 spikes need Windows Job Objects and an NVIDIA GPU")
     WORK.mkdir(exist_ok=True)
     d = doctor()
     print(json.dumps({"ok": d["ok"], "blender": d["blender"]["banner"], "lts": d["blender"]["lts"],
                       "wheels": {k: v["ok"] for k, v in d["wheels"].items()}}, indent=1))
+    for k, v in d["wheels"].items():
+        if "optional" in v:
+            print(f"{k}: {v['optional']}")
+    if "error" in d["blender"]:
+        print(f"Blender FAILED ({BLENDER}): {d['blender']['error']}")
     bad = [k for k, v in d["wheels"].items() if not v["ok"]]
     if bad:
         print("wheel smoke FAILED:", {k: d["wheels"][k].get("error") for k in bad})
@@ -749,7 +770,7 @@ def main():
         res = run_spikes({s.strip() for s in a.only.split(",") if s.strip()})
         ok = ok and all(v.get("ok") for v in res.values())
     left = orphans()
-    print("orphan blender.exe from this run:", left)
+    print("orphan Blender processes from this run:", left)
     sys.exit(0 if ok and not left else 1)
 
 

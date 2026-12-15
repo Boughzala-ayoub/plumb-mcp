@@ -14,7 +14,8 @@ import pytest
 
 from plumb_mcp.winjob import Job
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.skipif(sys.platform != "win32", reason="Windows Job Objects; the POSIX "
+                                                   "Job is in test_crossplatform.py")]
 
 SRC = str(Path(__file__).resolve().parents[2] / "src")
 
